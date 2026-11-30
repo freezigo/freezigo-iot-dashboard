@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root{
-    /* ===== DESIGN TOKENS (B036) – change these to restyle the whole dashboard ===== */
+    /* ===== DESIGN TOKENS (B037) – change these to restyle the whole dashboard ===== */
     --font:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --fs:14px;
     --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --mute:#6b7383; --line:#e3e6ec;
     --ok:#1f9d55; --bad:#d64545; --acc:#2563eb;
@@ -312,6 +312,7 @@
         <div class="note">Code: 1 to 12 capital letters, digits or -. A machine only gets firmware files of its own product.</div>
       </details>
       <div id="ctlFwStatus" style="font-size:13px"></div>
+      <div id="fwProg" class="hidden" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);font-size:13px"></div>
       <details style="margin-top:10px"><summary><b>Upload a new firmware file</b></summary>
         <table class="kv">
           <tr><td>Board</td><td><select id="fwBoard"><option value="main">Main board</option><option value="ui" disabled>UI board (available after main P2C29)</option></select></td></tr>
@@ -496,7 +497,7 @@
     </div>
   </section>
 
-  <p class="mute" style="text-align:center;font-size:12px">Build B036 · Freezigo IoT Dashboard</p>
+  <p class="mute" style="text-align:center;font-size:12px">Build B037 · Freezigo IoT Dashboard</p>
 </main>
 
 <script>
@@ -513,7 +514,7 @@ window.showErp('')
 // B012: "Update" button. GitHub Pages lets browsers keep the page for up to 10 min, so a new build can look missing.
 // The button asks the server for the newest page (no cache) and reloads with a fresh address if the build is newer.
 (function(){
-  var BUILD = 'B036';
+  var BUILD = 'B037';
   var btn = document.getElementById('updBtn');
   function latest(){
     return fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' })
@@ -601,7 +602,7 @@ const toLocalInput = d => { const x = new Date(d); x.setMinutes(x.getMinutes()-x
 const machineName = r => [r.label, r.serial_no].filter(Boolean).join(' · ');
 
 async function api(op, args = {}){
-  if (window.FZ_DEMO) return window.FZ_DEMO.api(op, args);     // B036: design copy with sample data, no server
+  if (window.FZ_DEMO) return window.FZ_DEMO.api(op, args);     // B037: design copy with sample data, no server
   const { data:{ session } } = await sb.auth.getSession();
   if (!session) throw Object.assign(new Error('Log in first.'), { status:401 });
   const r = await fetch(IOT_API, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token }, body: JSON.stringify({ op, ...args }) });
@@ -665,7 +666,7 @@ function showTab(name){
 $('tabMachines').onclick = () => { showTab('machines'); showList(); };
 $('tabAccess').onclick = () => showTab('access');
 
-// ===================== B036: firmware update over GSM (main firmware P2C28+) =====================
+// ===================== B037: firmware update over GSM (main firmware P2C28+) =====================
 let FW_TIMER = null, FWST = null, FW_FILES = [], FW_ALL = [], FW_FILES_AT = 0, FW_BIN = null;
 const FW_APP = 0x08001000, FW_APP_MAX = 124 * 1024;
 function fwCrc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++){ c ^= b[i]; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return ((~c) >>> 0).toString(16).padStart(8, '0'); }
@@ -823,7 +824,7 @@ async function loadFwCard(imei){
       else h += `<div class="row" style="margin-top:8px"><select id="fwPick">${files.map(f => `<option value="${f.id}" data-b="${f.build}">${esc(f.line)} build ${f.build}${f.notes ? ' · ' + esc(f.notes.slice(0, 40)) : ''}</option>`).join('')}</select>
         <button class="primary" id="fwSendBtn" ${busy ? 'disabled' : ''}>Update firmware</button></div><div id="fwSendMsg" style="font-size:12px;margin-top:4px"></div>`;
     }
-    // B036: machine page shows status only; the update controls are in the control panel (admin)
+    // B037: machine page shows status only; the update controls are in the control panel (admin)
     body.innerHTML = statusH + (ME && ME.is_admin ? '<div class="mute" style="font-size:12px;margin-top:6px">To update, open Control ▸ (Firmware section).</div>' : ''); body.classList.remove('mute');
     if ($('ctlFwStatus') && CTL && CTL.imei === imei) $('ctlFwStatus').innerHTML = h;
     const btn = $('fwSendBtn');
@@ -831,13 +832,61 @@ async function loadFwCard(imei){
       const o = $('fwPick').selectedOptions[0];
       if (!confirm(`The unit stops sending data for 1 to 3 minutes, restarts once (relays off for about 6 seconds) and comes back on build ${o.dataset.b}. Continue?`)) return;
       btn.disabled = true;
-      try { await api('fw_send', { imei, fw_id: Number(o.value) }); loadFwCard(imei); try { loadHist(); } catch(e){} }
+      try { const r = await api('fw_send', { imei, fw_id: Number(o.value) }); try { loadHist(); } catch(e){} trackFw(imei, r.command.id, Number(o.dataset.b), Date.now()); }
       catch(e){ $('fwSendMsg').className = 'err'; $('fwSendMsg').textContent = e.message; btn.disabled = false; }
     };
+    // B037: an update already running (or just finished, not yet confirmed) when the panel opens: follow it
+    if (CTL && CTL.imei === imei && st.fw_cmd_id && FW_TRACK !== st.fw_cmd_id && (busy || (st.fw_cmd_status === 'done' && !st.fw_cmd_error && st.fw_num !== st.fw_cmd_build && (Date.now() - new Date(st.fw_cmd_at)) < 30 * 60e3)))
+      trackFw(imei, st.fw_cmd_id, st.fw_cmd_build, new Date(st.fw_cmd_at).getTime());
     if (busy) FW_TIMER = setInterval(() => { if (current && current.imei === imei) loadFwCard(imei); else clearInterval(FW_TIMER); }, 10000);
   } catch(e){ body.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
-// ---- B036: product (firmware line) of this machine ----
+// ---- B037: follow a firmware update until the new firmware is confirmed working (like the log upload) ----
+let FW_TRACK = null;
+async function trackFw(imei, cmdId, build, t0){
+  FW_TRACK = cmdId;
+  const box = $('fwProg'); box.classList.remove('hidden');
+  const STEPS = ['Sent to the server', 'Unit got it and is downloading (1 to 3 min, no data meanwhile)', 'Download checked by the unit (size and CRC)',
+                 'Unit restarting on the new firmware (relays off about 6 s)', `New firmware ${build} started`, 'New firmware is sending data: confirmed working'];
+  const draw = (done, fail, note) => {
+    const secs = Math.round((Date.now() - t0) / 1000), tm = secs < 120 ? secs + ' s' : Math.floor(secs / 60) + ' min ' + (secs % 60) + ' s';
+    box.innerHTML = `<b>Firmware update → build ${build}</b> <span class="mute">(command ${cmdId}, ${tm})</span>` +
+      STEPS.map((t, i) => `<div style="margin:3px 0">${i < done ? '<b style="color:var(--ok)">✓</b>' : i === done && fail ? '<b class="err">✕</b>' : i === done ? '<b style="color:var(--acc)">●</b>' : '<span class="mute">○</span>'} ${i === done && fail ? `<span class="err">${esc(t)}</span>` : i < done ? t : i === done ? `<b>${t}</b>` : `<span class="mute">${t}</span>`}</div>`).join('') +
+      (note ? `<div style="margin-top:6px">${note}</div>` : '');
+  };
+  draw(0, false, '');
+  while (FW_TRACK === cmdId && CTL && CTL.imei === imei){
+    let st = null;
+    try { st = (await api('fw_status', { imei })).rows[0]; } catch(e){}
+    if (st && st.fw_cmd_id === cmdId){
+      const ack = st.fw_cmd_ack_at ? new Date(st.fw_cmd_ack_at).getTime() : null;
+      const bootAfter = ack && st.boot_at && new Date(st.boot_at).getTime() >= ack - 120e3;   // boot time comes from the unit clock
+      const lastRx = current && current.latest && current.latest.received_at ? new Date(current.latest.received_at).getTime() : 0;
+      if (st.fw_cmd_status === 'failed' || st.fw_cmd_status === 'superseded'){
+        draw(st.fw_cmd_status === 'failed' && !st.fw_cmd_ack_at ? 1 : 2, true, `<span class="err">${esc(fwErrText(st.fw_cmd_error))}</span> The old firmware keeps running.`); break; }
+      if (st.fw_cmd_status === 'queued'){ draw(0, false, ''); }
+      else if (st.fw_cmd_status === 'sent'){ draw(1, false, ''); }
+      else if (st.fw_cmd_status === 'done' && st.fw_cmd_error === 'already_on_this_build'){ draw(6, false, `<b>The unit already runs build ${build}. Nothing changed.</b>`); break; }
+      else if (st.fw_cmd_status === 'done'){
+        if (!bootAfter){
+          const late = (Date.now() - ack) > 10 * 60e3;
+          draw(3, late, late ? '<span style="color:#b45309">Downloaded, but no restart seen for 10 min. Check the unit has power and network.</span>' : '');
+          if (late) break;
+        } else if (st.fwu === 'rollback'){ draw(4, true, '<span class="err">The new firmware failed to start 3 times. The unit put the old firmware back.</span>'); break; }
+        else if (st.fwu === 'fail'){ draw(4, true, '<span class="err">The new firmware file was bad on the unit. Nothing changed.</span>'); break; }
+        else if (st.fw_num !== build){ draw(4, true, `<span class="err">The unit restarted on build ${st.fw_num ?? '?'}, not ${build}.</span>`); break; }
+        else if (lastRx > new Date(st.boot_at).getTime() + 5e3){
+          draw(6, false, `<b style="color:var(--ok)">✓ Build ${build} is running and sending data.</b> <span class="mute">Started ${fmtTs(st.boot_at)}${st.fwu === 'trial' ? ', confirmed by the unit' : ''}.</span>`);
+          loadFwCard(imei); try { loadHist(); } catch(e){} break;
+        } else draw(5, false, '');
+      }
+    }
+    if (Date.now() - t0 > 25 * 60e3){ draw(0, true, '<span class="err">No result after 25 min. See the Firmware card later.</span>'); break; }
+    await new Promise(r => setTimeout(r, 4000));
+  }
+  if (FW_TRACK === cmdId) FW_TRACK = null;
+}
+// ---- B037: product (firmware line) of this machine ----
 let FW_LINES = [];
 const curLine = () => (MCFG && MCFG.machine && MCFG.machine.fw_line) || (FWST && CTL && FWST.imei === CTL.imei && FWST.fw_line) || null;
 async function loadFwLines(){
@@ -864,7 +913,7 @@ $('fwLineAdd').onclick = async () => {
     $('fwLineMsg').className = ''; $('fwLineMsg').textContent = `Added ${code}. Press Save to give it to this machine.`;
   } catch(e){ $('fwLineMsg').className = 'err'; $('fwLineMsg').textContent = e.message; }
 };
-// ---- B036: serial number in the control panel ----
+// ---- B037: serial number in the control panel ----
 function loadCtlSn(){
   if (!CTL) return;
   const h = (HEALTH || []).find(x => x.imei === CTL.imei);
@@ -930,7 +979,7 @@ async function loadGaps(from, to){
   if (!current) return;
   try {
     const r = await api('gaps', { imei: current.imei, from: new Date(from).toISOString(), to: new Date(to).toISOString() });
-    if (G){ G.boots = r.boots || []; if (charts.main) charts.main.draw(); renderStats(); }   // B036: boots drawn on the scenario row
+    if (G){ G.boots = r.boots || []; if (charts.main) charts.main.draw(); renderStats(); }   // B037: boots drawn on the scenario row
     GBOOTS = r.boots || [];
     const items = r.gaps.map(g => ({ s: g.gap_start, e: g.gap_end, len: g.gap_s, cause: g.cause, why: g.boot_reason }));
     // a boot that is not inside any gap (short restart) still gets its own line
@@ -961,7 +1010,7 @@ async function loadList(){
   const tb = $('machineRows');
   try { machinesCache = (await api('machines')).rows; }
   catch(e){ tb.innerHTML = `<tr><td colspan="${head.length}" class="err">${esc(e.message)}</td></tr>`; return; }
-  // B036: firmware per machine; amber when older than the newest ready main file (admins only know the files)
+  // B037: firmware per machine; amber when older than the newest ready main file (admins only know the files)
   const fwMap = {}; let newest = null;
   try { (await api('fw_status')).rows.forEach(r => fwMap[r.imei] = r); } catch(e){}
   if (ME && ME.is_admin){ try { if (!FW_FILES_AT || Date.now() - FW_FILES_AT > 300e3){ FW_ALL = (await api('fw_list', { board:'main' })).rows; FW_FILES_AT = Date.now(); } newest = {}; FW_ALL.filter(f => f.status === 'ready').forEach(f => newest[f.line] = Math.max(newest[f.line] || 0, f.build)); } catch(e){} }
@@ -1018,7 +1067,7 @@ async function openMachine(imei){
   ctlButtonUpdate();
   setRange(24);
 }
-// B036: when a new message arrives and the graph ends within 3 h of now, slide the window so it ends now
+// B037: when a new message arrives and the graph ends within 3 h of now, slide the window so it ends now
 // (same length) and load the new data. Not while the user is dragging, scrolling or zooming.
 let LIVE_LAST = null;
 function followLive(n){
@@ -1054,11 +1103,11 @@ function bucketFor(from, to, maxPts = 500){
   return steps.find(s => secs/s <= maxPts) || 86400;
 }
 // ===== One combined graph (B004) =====
-// B036: width in px of the longest row label, so long names (e.g. "DI3 Voltage OK") are never cut off
+// B037: width in px of the longest row label, so long names (e.g. "DI3 Voltage OK") are never cut off
 const labelW = (labels, px) => { const c = labelW.c || (labelW.c = document.createElement('canvas').getContext('2d')); c.font = px + 'px ' + UI_COL.font; return Math.ceil(Math.max(0, ...labels.map(t => c.measureText(String(t)).width))); };
 const LANE_H = 16;                          // height of one on/off row at the top
 const SAMPLE_S = 30;                        // a single sample is drawn as 30 s long
-// B036: graph colours come from the design tokens in :root (CSS), so a theme change restyles the graphs too
+// B037: graph colours come from the design tokens in :root (CSS), so a theme change restyles the graphs too
 const cssv = (n, d) => (getComputedStyle(document.documentElement).getPropertyValue(n) || '').trim() || d;
 const TEMP_COL = [], DC_COL = [], DATA_COL = {}, UI_COL = {}, SCN_FIX = {}, SIG_COL = {};
 function readTokens(){
@@ -1093,7 +1142,7 @@ function buildPicker(){
   h += grp('Data', ['dlive','doff'], tg('dlive','Online', DATA_COL.live) + tg('doff','Offline (sent later)', DATA_COL.offline));
   if (has('temps')) h += grp('Temperatures', T, T.map((k,i)=>tg(k,tName(i+1),TEMP_COL[i])).join(''));
   if (has('power')) h += grp('DC voltage', V, tg('dc1','DC1',DC_COL[0]) + tg('dc2','DC2',DC_COL[1]));
-  h += grp('Signal', ['rsrp','rsrq','csq'], tg('rsrp','RSRP (dBm)',SIG_COL.rsrp) + tg('rsrq','RSRQ (dB)',SIG_COL.rsrq) + tg('csq','Signal CSQ (as dBm)',SIG_COL.csq));   // B036
+  h += grp('Signal', ['rsrp','rsrq','csq'], tg('rsrp','RSRP (dBm)',SIG_COL.rsrp) + tg('rsrq','RSRQ (dB)',SIG_COL.rsrq) + tg('csq','Signal CSQ (as dBm)',SIG_COL.csq));   // B037
   if (has('io')) {
     h += grp('Digital inputs', D, D.map((k,i)=>tg(k,diName(i+1))).join(''));
     h += grp('Relays', R, R.map((k,i)=>tg(k,'R'+(i+1))).join(''));
@@ -1176,7 +1225,7 @@ function gapList(){
   gaps.forEach(g => g.off = isOffGap(g.s, g.e));
   return gaps;
 }
-// B036: a gap is "Controller off" only when the controller reports a power-on boot right after it
+// B037: a gap is "Controller off" only when the controller reports a power-on boot right after it
 // (boot time inside the gap or up to 3 min after its end). Otherwise it stays "No data".
 function isOffGap(s, e){
   return (G && G.boots || []).some(b => b.reset_reason === 'power_on' && (t => t > s && t <= e + 180e3)(new Date(b.ts).getTime()));
@@ -1216,7 +1265,7 @@ const lanePlugin = {
     for (const g of gapList()){
       if (g.e < x.min || g.s > x.max) continue;
       const g1 = px(g.s), g2 = px(g.e); if (g2 - g1 < 1) continue;
-      ctx.fillStyle = g.off ? UI_COL.offband : UI_COL.gap;          // B036: darker band = controller off
+      ctx.fillStyle = g.off ? UI_COL.offband : UI_COL.gap;          // B037: darker band = controller off
       ctx.fillRect(g1, top0, g2 - g1, a.bottom - top0);
       if (g.off && g2 - g1 > 70){ ctx.save(); ctx.fillStyle = UI_COL.text; ctx.textAlign = 'center'; ctx.fillText('Controller off', (g1 + g2) / 2, a.top + 12); ctx.restore(); }
     }
@@ -1246,7 +1295,7 @@ const lanePlugin = {
         const x1 = px(r.s), x2 = Math.max(px(r.e) - 1, x1);
         if (ln.k === 'scenario'){
           const col = scnColour(r.row.scenario);
-          ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.globalAlpha = .55;      // B036: thin band in the scenario colour
+          ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.globalAlpha = .55;      // B037: thin band in the scenario colour
           ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke(); ctx.globalAlpha = 1;
           const prev = G.runs[G.runs.indexOf(r)-1];
           if (!prev || prev.row.scenario !== r.row.scenario){
@@ -1261,7 +1310,7 @@ const lanePlugin = {
         ctx.lineWidth = hit ? 9 : 2;
         ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
       }
-      if (ln.k === 'scenario') for (const b of (G.boots || [])){        // B036: power on / boot = green dot with white ring
+      if (ln.k === 'scenario') for (const b of (G.boots || [])){        // B037: power on / boot = green dot with white ring
         const t = new Date(b.ts).getTime(); if (t < x.min || t > x.max) continue;
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px(t), y, 7, 0, Math.PI*2); ctx.fill();
         ctx.fillStyle = UI_COL.boot; ctx.beginPath(); ctx.arc(px(t), y, 5.5, 0, Math.PI*2); ctx.fill();
@@ -1298,11 +1347,11 @@ function drawMain(){
   if (has('power')) [1,2].forEach(n => { if (SEL['dc'+n]) ds.push({ label:'dc'+n, yAxisID:'yv', data: series.map((r,j)=>({x:xs[j], y:r['dc'+n]})), borderColor:DC_COL[n-1], backgroundColor:DC_COL[n-1], borderDash:[5,3], pointRadius:0, borderWidth:1.6, spanGaps:gap }); });
   const lanes = laneList();
   const span = to - from;
-  // B036: signal lines on their own right axis. CSQ is shown as dBm (-113 + 2 x CSQ) so all three share one axis
+  // B037: signal lines on their own right axis. CSQ is shown as dBm (-113 + 2 x CSQ) so all three share one axis
   const SIGF = { rsrp: r => r.rsrp, rsrq: r => r.rsrq, csq: r => r.sig == null ? null : -113 + 2 * r.sig };
   ['rsrp','rsrq','csq'].forEach(k => { if (SEL[k]) ds.push({ label:k, yAxisID:'ys', data: series.map((r,j)=>({x:xs[j], y:SIGF[k](r)})), borderColor:SIG_COL[k], backgroundColor:SIG_COL[k], borderDash:[2,3], pointRadius:0, borderWidth:1.6, spanGaps:gap }); });
   const showV = ds.some(d => d.yAxisID === 'yv'), showS = ds.some(d => d.yAxisID === 'ys');
-  const oldPin = charts.main ? charts.main._pin : null;   // B036: keep pinned details across redraws
+  const oldPin = charts.main ? charts.main._pin : null;   // B037: keep pinned details across redraws
   if (charts.main) charts.main.destroy();
   charts.main = new Chart($('cMain'), {
     type:'line', data:{ datasets: ds }, plugins:[lanePlugin],
@@ -1345,11 +1394,11 @@ function renderStats(){
     const nx = D[j+1];
     const end = (nx && nx.s - d.e <= 180e3) ? nx.s : d.e + SAMPLE_S*1000;
     const len = Math.max(0, Math.min(end, w1) - Math.max(d.s, w0));
-    // B036: count only the messages whose time is inside the window (runs can reach outside it, since data is loaded with a margin for scrolling)
+    // B037: count only the messages whose time is inside the window (runs can reach outside it, since data is loaded with a margin for scrolling)
     const k = d.pts && d.pts.length ? d.pts.filter(t => t >= w0 && t <= w1).length : (len > 0 ? d.n : 0);
     if (d.source === 'offline'){ off += len; nOff += k; } else { on += len; nOn += k; }
   });
-  let offT = 0; gapList().forEach(g => { if (g.off) offT += Math.max(0, Math.min(g.e, w1) - Math.max(g.s, w0)); });   // B036
+  let offT = 0; gapList().forEach(g => { if (g.off) offT += Math.max(0, Math.min(g.e, w1) - Math.max(g.s, w0)); });   // B037
   offT = Math.min(offT, Math.max(0, total - on - off));
   const none = Math.max(0, total - on - off - offT);
   const pc = v => (100 * v / total).toFixed(1) + '%';
@@ -1443,7 +1492,7 @@ function renderScroll(f, t){
   };
 })();
 $('zoomReset').onclick = zoomReset;
-// B036: a click anywhere outside the graph closes pinned details
+// B037: a click anywhere outside the graph closes pinned details
 document.addEventListener('mousedown', ev => {
   const c = charts.main; if (!c || !c._pin) return;
   if (ev.target === c.canvas || $('hoverBox').contains(ev.target)) return;
@@ -1454,7 +1503,7 @@ function hookHover(chart){
   const cv = chart.canvas, box = $('hoverBox');
   cv.onmouseleave = () => { if (chart._drag) finish(); if (chart._pin) { chart._hoverX = chart._pin.x; chart.draw(); return; } chart._hoverX = null; box.classList.add('hidden'); chart.draw(); };
   const pos = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  // B036: mouse wheel over the graph zooms the time axis around the pointer (wheel up = in, down = out)
+  // B037: mouse wheel over the graph zooms the time axis around the pointer (wheel up = in, down = out)
   cv.onwheel = (ev) => {
     if (!G || !chart.chartArea) return;
     const [mx] = pos(ev), a = chart.chartArea;
@@ -1493,7 +1542,7 @@ function hookHover(chart){
   };
   const finish = () => {
     const d = chart._drag; chart._drag = null;
-    if (d && !d.moved && d.mode === 'rect' && !SEL.hover){       // B036: click = show all details at this point
+    if (d && !d.moved && d.mode === 'rect' && !SEL.hover){       // B037: click = show all details at this point
       chart._pin = { x: d.x0, y: d.y0 }; chart._hoverX = d.x0; chart.draw(); show(d.x0, d.y0, true); return;
     }
     if (!d || !d.moved){ chart.draw(); return; }
@@ -1521,10 +1570,10 @@ function hookHover(chart){
       chart.draw(); return;
     }
     if (mx < a.left || mx > a.right){ if (!chart._pin) cv.onmouseleave(); return; }
-    if (chart._pin && !SEL.hover) return;          // B036: details pinned by a click stay put
+    if (chart._pin && !SEL.hover) return;          // B037: details pinned by a click stay put
     show(mx, my, false);
   };
-  // B036: build and place the details box. full = true shows all details (click with "details on hover" off)
+  // B037: build and place the details box. full = true shows all details (click with "details on hover" off)
   const show = (mx, my, full) => {
     const a = chart.chartArea;
     const t = chart.scales.x.getValueForPixel(mx);
@@ -1547,7 +1596,7 @@ function hookHover(chart){
       if (has('alarms')) html += `<div>Alarms : ${r ? ((r.alarms||[]).length ? `<b style="color:#ff9b9b">${esc(r.alarms.join(', '))}</b>` : 'none') : '–'}</div>`;
       if (has('temps')) html += `<div class="grid5">${[1,2,3,4,5].map(n=>`<span>${esc(tName(n))}</span>`).join('')}${[1,2,3,4,5].map(n=>`<b>${b?num(b['temp'+n]):'–'}</b>`).join('')}</div>`;
       if (has('power')) html += `<div class="grid5" style="grid-template-columns:repeat(2,auto);justify-content:start"><span>DC1</span><span>DC2</span><b>${b?num(b.dc1):'–'}</b><b>${b?num(b.dc2):'–'}</b></div>`;
-      if (b && (b.rsrp != null || b.sig != null)){        // B036
+      if (b && (b.rsrp != null || b.sig != null)){        // B037
         const q = v => v == null ? '' : v >= -90 ? ' good' : v >= -105 ? ' fair' : v >= -115 ? ' poor' : ' very poor';
         const qc = v => v == null ? '' : v >= -90 ? '#7ee2a8' : v >= -105 ? '#ffe08a' : v >= -115 ? '#ffb35c' : '#ff9b9b';
         html += `<div>Signal : RSRP <b style="color:${qc(b.rsrp)}">${b.rsrp != null ? Math.round(b.rsrp) + ' dBm' + q(b.rsrp) : '–'}</b> · RSRQ <b>${b.rsrq != null ? Math.round(b.rsrq) + ' dB' : '–'}</b> · CSQ <b>${b.sig != null ? b.sig.toFixed(0) + ' (' + (-113 + 2 * Math.round(b.sig)) + ' dBm)' : '–'}</b></div>`;
@@ -1568,7 +1617,7 @@ function hookHover(chart){
     } else if (onScn && run){
       html = `<div class="h"><span class="sw" style="background:${scnColour(run.row.scenario)}"></span> ${esc(run.row.scenario)}</div><div>${fmtTs(run.s)}</div>`;
     }
-    if (onScn){                                         // B036: boot (power on) under the pointer
+    if (onScn){                                         // B037: boot (power on) under the pointer
       const tol = 8 * (chart.scales.x.max - chart.scales.x.min) / (a.right - a.left);
       const bt = (G.boots || []).find(b => Math.abs(new Date(b.ts).getTime() - t) <= tol);
       if (bt) html = `<div class="h"><span class="sw" style="background:${UI_COL.boot}"></span> Power on / boot</div><div>${fmtTs(bt.ts)}</div><div>${esc(rstText(bt.reset_reason))}${bt.fw ? ' · firmware ' + esc(bt.fw) : ''}${bt.serial_no ? ' · ' + esc(bt.serial_no) : ''}</div>` + (SEL.hover || full ? '<hr style="border:0;border-top:1px solid rgba(255,255,255,.2)">' + html : '');
@@ -1658,8 +1707,9 @@ function openCtl(){
   document.body.classList.add('ctl-open'); $('ctl').classList.remove('hidden');
   if (!HEALTH.length) loadHealth();
   $('ctlLogSec').classList.toggle('hidden', !(ME && ME.is_admin)); ++LOG_RUN; logMsg('', ''); showLog(null);
-  const adm = !!(ME && ME.is_admin);                                  // B036: firmware and serial live in the panel
+  const adm = !!(ME && ME.is_admin);                                  // B037: firmware and serial live in the panel
   $('ctlFwSec').classList.toggle('hidden', !adm); $('ctlSnSec').classList.toggle('hidden', !adm);
+  FW_TRACK = null; $('fwProg').classList.add('hidden');
   if (adm){ loadFwLines(); loadFwCard(r.imei); loadFwFiles(); loadCtlSn(); }
   buildCtl(); routeButtons(); setTestMode(TESTMODE); renderLive(); loadHist(); ctlMsg('', ''); renderLine(); loadProg(); loadPanelData();
   clearInterval(PG_T); PG_T = setInterval(() => { if (CTL && !document.hidden) loadPanelData(); }, 10000);
@@ -2034,7 +2084,7 @@ function renderPred(){
     const c = { ...st.cmd };
     if (['mode','relay','ovr','status'].includes(c.c) && !(c.c==='mode' && c.v==='auto') && !c.for) c.for = 300;
     const last = i === plan.length - 1;
-    // B036: same rule as the server (program_tick): the step's own Run for is kept when it is shorter than the wait to the next step
+    // B037: same rule as the server (program_tick): the step's own Run for is kept when it is shorter than the wait to the next step
     if (st.dur_s > 0 && ['mode','relay','ovr','status'].includes(c.c) && !(c.c==='mode' && c.v==='auto')){
       const own = c.for || 300;
       if (own >= st.dur_s){ c.for = last ? st.dur_s : st.dur_s + 300; c.then = last ? endThen : (c.then || 'standby'); }
@@ -2048,7 +2098,7 @@ function renderPred(){
     if (c.c === 'mode' && c.v === 'defrost' && decide().scen === 4){ const te = t + FW_T2*1000; if (!st.dur_s || st.dur_s*1000 > FW_T2*1000){ mark(te); mode = 'auto'; ev.push([te, `<b>Defrost cycle ends</b> → Auto. ${describe()}`]); } }
     t += (st.dur_s || 0) * 1000 + (st.dur_s ? 0 : 5000);
   });
-  if (holdEnd) fallback(holdEnd, holdThen);   // B036: at the real end of the Run for time, even if that is before the line ends
+  if (holdEnd) fallback(holdEnd, holdThen);   // B037: at the real end of the Run for time, even if that is before the line ends
   else if (!plan.length) ev.push([now, '<span class="mute">No timer running. Nothing changes until a new command (in Auto the machine follows its temperatures).</span>']);
   const horizon = Math.max(now + 30*60e3, (segs.length ? segs[segs.length-1].t1 : now) + 10*60e3, segStart + 10*60e3);
   mark(horizon);
@@ -2172,7 +2222,7 @@ function applyAck(a){
   s.at = Date.now();
   renderLive();
 }
-// ---- B036: event log upload ({"c":"log"}, firmware P2C16) ----
+// ---- B037: event log upload ({"c":"log"}, firmware P2C16) ----
 let LOG_RUN = 0;
 const logMsg = (cls, html) => { const e = $('ctlLogMsg'); e.className = cls; e.innerHTML = html; };
 function showLog(l){
@@ -2199,7 +2249,7 @@ $('ctlLogGet').onclick = async () => {
   try {
     const id = (await api('cmd_send', { imei: CTL.imei, cmd })).command.id;
     logMsg('', `Sent ${esc(JSON.stringify(cmd))} (command ${id}). Waiting for the machine…`); setTimeout(loadHist, 1500);
-    // B036: the machine uploads the pieces first and confirms (done) only at the end, which can take 4+ min.
+    // B037: the machine uploads the pieces first and confirms (done) only at the end, which can take 4+ min.
     // So watch the pieces and the confirmation together, for up to 10 min.
     let ackSeen = false;
     while (run === LOG_RUN && Date.now() - t0 < 600000){
@@ -2308,7 +2358,7 @@ function editMachine(m){
     $('mHist').innerHTML = hist.length ? '<b>IMEI history</b><br>' + hist.map(l => `${esc(l.imei)}: ${fmtT(l.from_ts)} to ${l.to_ts ? fmtT(l.to_ts) : 'now'} <span class="mute">(${esc((l.linked_by||'').split('@')[0])})</span>`).join('<br>') : '<span class="mute">No IMEI linked yet.</span>';
   }
 }
-// ---- B036: serial number inside the controller (firmware P2C9: {"c":"serial","v":"..."}, boot event "sn") ----
+// ---- B037: serial number inside the controller (firmware P2C9: {"c":"serial","v":"..."}, boot event "sn") ----
 const fwNum = fw => { const m = /P2C(\d+)/.exec(fw || ''); return m ? Number(m[1]) : (/^V([3-9]|2\.[1-9])/.test(fw || '') ? 99 : 0); };
 let SN_CTX = null;
 async function loadSnState(serial, imei){
