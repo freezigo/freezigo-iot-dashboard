@@ -17,6 +17,7 @@
     --t1:#2563eb; --t2:#d64545; --t3:#1f9d55; --t4:#d98a00; --t5:#7c3aed;   /* T1..T5 lines */
     --dc1:#0891b2; --dc2:#475569;                                           /* DC1, DC2 lines */
     --rsrp:#db2777; --rsrq:#9333ea; --csq:#0d9488;                          /* signal lines */
+    --p1:#0f766e; --p2:#b91c1c; --p3:#4d7c0f;                               /* pressure lines P1..P3 */
     --live:#1f9d55; --offline:#e8890c;                                      /* Data row dots */
     --on:#d64545; --off:#c9ced8;                                            /* relay / DI on and off */
     --s-charging:#eab308; --s-cooling:#38bdf8; --s-dcooling:#f97316; --s-issue:#dc2626;   /* scenario colours */
@@ -498,7 +499,7 @@
     </div>
   </section>
 
-  <p class="mute" style="text-align:center;font-size:12px">Build B041 · Freezigo IoT Dashboard</p>
+  <p class="mute" style="text-align:center;font-size:12px">Build B042 · Freezigo IoT Dashboard</p>
 </main>
 
 <script>
@@ -515,7 +516,7 @@ window.showErp('')
 // B012: "Update" button. GitHub Pages lets browsers keep the page for up to 10 min, so a new build can look missing.
 // The button asks the server for the newest page (no cache) and reloads with a fresh address if the build is newer.
 (function(){
-  var BUILD = 'B041';
+  var BUILD = 'B042';
   var btn = document.getElementById('updBtn');
   function latest(){
     return fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' })
@@ -560,6 +561,7 @@ const SECTIONS = [
   ['settings','Settings (sp, dp, hys, dcv, tm, scenario)'],
   ['alarms','Alarms'],
   ['control','Control (send commands to the machine)'],
+  ['pressure','Pressure (P1–P3, bar; staff only)'],
 ];
 
 const showErp = window.showErp
@@ -1036,6 +1038,7 @@ function listHead(){
   const c = ['Status','IMEI','Name','Last seen','FW'];
   if (has('temps')) c.push('temp1','temp2','temp3','temp4','temp5');
   if (has('power')) c.push('dc1','dc2');
+  if (has('pressure')) c.push('P1','P2','P3');
   if (has('settings')) c.push('Scenario');
   if (has('alarms')) c.push('Alarms');
   return c;
@@ -1057,6 +1060,7 @@ async function loadList(){
       + `<td title="${esc(fv && fv.fw || '')}">${fn ? `<span${nw && fn < nw ? ' style="color:#b45309;font-weight:600" title="Newer ' + esc(fv.fw_line) + ' firmware ' + nw + ' is available"' : ''}>${fn}</span>${fv.fw_line ? ` <span class="mute" style="font-size:11px">${esc(fv.fw_line)}</span>` : ''}` : '<span class="mute">–</span>'}</td>`;
     if (has('temps')) t += [1,2,3,4,5].map(n=>`<td>${num(r['temp'+n])}</td>`).join('');
     if (has('power')) t += `<td>${num(r.dc1)}</td><td>${num(r.dc2)}</td>`;
+    if (has('pressure')) t += [1,2,3].map(n => { const v = r['pres'+n], s = (r.pres_status||[])[n-1]; return `<td${s===2?' style="color:#dc2626" title="fault"':''}>${v != null ? Number(v).toFixed(1) : '--'}</td>`; }).join('');
     if (has('settings')) t += `<td>${esc(r.scenario)}</td>`;
     if (has('alarms')) t += `<td>${alarmHtml(r.alarms)}</td>`;
     return `<tr class="click" data-imei="${esc(r.imei)}">${t}</tr>`;
@@ -1145,11 +1149,12 @@ const LANE_H = 16;                          // height of one on/off row at the t
 const SAMPLE_S = 30;                        // a single sample is drawn as 30 s long
 // B041: graph colours come from the design tokens in :root (CSS), so a theme change restyles the graphs too
 const cssv = (n, d) => (getComputedStyle(document.documentElement).getPropertyValue(n) || '').trim() || d;
-const TEMP_COL = [], DC_COL = [], DATA_COL = {}, UI_COL = {}, SCN_FIX = {}, SIG_COL = {};
+const TEMP_COL = [], DC_COL = [], DATA_COL = {}, UI_COL = {}, SCN_FIX = {}, SIG_COL = {}, PRES_COL = [];
 function readTokens(){
   ['#2563eb','#d64545','#1f9d55','#d98a00','#7c3aed'].forEach((d,i) => TEMP_COL[i] = cssv('--t'+(i+1), d));
   DC_COL[0] = cssv('--dc1','#0891b2'); DC_COL[1] = cssv('--dc2','#475569');
   SIG_COL.rsrp = cssv('--rsrp','#db2777'); SIG_COL.rsrq = cssv('--rsrq','#9333ea'); SIG_COL.csq = cssv('--csq','#0d9488');
+  PRES_COL[0] = cssv('--p1','#0f766e'); PRES_COL[1] = cssv('--p2','#b91c1c'); PRES_COL[2] = cssv('--p3','#4d7c0f');
   DATA_COL.live = cssv('--live','#1f9d55'); DATA_COL.offline = cssv('--offline','#e8890c');
   SCN_FIX.CHARGING = cssv('--s-charging','#eab308'); SCN_FIX.COOLING = SCN_FIX.THERMAL_COOLING = cssv('--s-cooling','#38bdf8');
   SCN_FIX.D_COOLING = cssv('--s-dcooling','#f97316'); SCN_FIX.ISSUE = cssv('--s-issue','#dc2626'); SCN_FIX.DEFROST = cssv('--s-defrost','#a855f7');
@@ -1161,7 +1166,7 @@ function readTokens(){
 readTokens();
 window.FZ_retheme = () => { readTokens(); try { drawMain(); } catch(e){} try { drawPanel(); } catch(e){} try { buildPicker(); } catch(e){} };
 const SCN_COL = ['#7c3aed','#0891b2','#d98a00','#1f9d55','#be185d','#2563eb','#65a30d','#475569'];
-const DEFAULT_SEL = { temp1:1,temp2:1,temp3:1,temp4:1,temp5:1, dc1:0,dc2:0, rsrp:0,rsrq:0,csq:0,
+const DEFAULT_SEL = { temp1:1,temp2:1,temp3:1,temp4:1,temp5:1, dc1:0,dc2:0, rsrp:0,rsrq:0,csq:0, pres1:0,pres2:0,pres3:0,
   di1:1,di2:1,di3:1,di4:1,di5:1, r1:0,r2:0,r3:0,r4:0,r5:0,r6:0,r7:0,r8:0,r9:0, alarms:1, scenario:1, hover:1, sp:1, hys:1, tm:1, dlive:1, doff:1 };
 let SEL = loadSel(), WHEN = loadWhen(), G = null;
 let ZOOM = { y:null, yv:null }, ZHIST = [], BASE = null;   // y zoom, zoom history, range picked with the buttons   // G = data for the graph now on screen
@@ -1178,6 +1183,7 @@ function buildPicker(){
   h += grp('Data', ['dlive','doff'], tg('dlive','Online', DATA_COL.live) + tg('doff','Offline (sent later)', DATA_COL.offline));
   if (has('temps')) h += grp('Temperatures', T, T.map((k,i)=>tg(k,tName(i+1),TEMP_COL[i])).join(''));
   if (has('power')) h += grp('DC voltage', V, tg('dc1','DC1',DC_COL[0]) + tg('dc2','DC2',DC_COL[1]));
+  if (has('pressure')) h += grp('Pressure', ['pres1','pres2','pres3'], [1,2,3].map(n => tg('pres'+n,'P'+n+' (bar)',PRES_COL[n-1])).join(''));   // B042
   h += grp('Signal', ['rsrp','rsrq','csq'], tg('rsrp','RSRP (dBm)',SIG_COL.rsrp) + tg('rsrq','RSRQ (dB)',SIG_COL.rsrq) + tg('csq','Signal CSQ (as dBm)',SIG_COL.csq));   // B041
   if (has('io')) {
     h += grp('Digital inputs', D, D.map((k,i)=>tg(k,diName(i+1))).join(''));
@@ -1386,7 +1392,9 @@ function drawMain(){
   // B041: signal lines on their own right axis. CSQ is shown as dBm (-113 + 2 x CSQ) so all three share one axis
   const SIGF = { rsrp: r => r.rsrp, rsrq: r => r.rsrq, csq: r => r.sig == null ? null : -113 + 2 * r.sig };
   ['rsrp','rsrq','csq'].forEach(k => { if (SEL[k]) ds.push({ label:k, yAxisID:'ys', data: series.map((r,j)=>({x:xs[j], y:SIGF[k](r)})), borderColor:SIG_COL[k], backgroundColor:SIG_COL[k], borderDash:[2,3], pointRadius:0, borderWidth:1.6, spanGaps:gap }); });
-  const showV = ds.some(d => d.yAxisID === 'yv'), showS = ds.some(d => d.yAxisID === 'ys');
+  // B042: pressure P1..P3 (bar) on their own right axis, 0 to 25
+  if (has('pressure')) [1,2,3].forEach(n => { if (SEL['pres'+n]) ds.push({ label:'pres'+n, yAxisID:'yp', data: series.map((r,j)=>({x:xs[j], y:r['pres'+n] ?? null})), borderColor:PRES_COL[n-1], backgroundColor:PRES_COL[n-1], borderDash:[8,3], pointRadius:0, borderWidth:1.7, spanGaps:gap }); });
+  const showV = ds.some(d => d.yAxisID === 'yv'), showS = ds.some(d => d.yAxisID === 'ys'), showP = ds.some(d => d.yAxisID === 'yp');
   const oldPin = charts.main ? charts.main._pin : null;   // B041: keep pinned details across redraws
   if (charts.main) charts.main.destroy();
   charts.main = new Chart($('cMain'), {
@@ -1403,6 +1411,7 @@ function drawMain(){
         yv:{ position:'right', display: showV, title:{ display:true, text:'V' }, grid:{ drawOnChartArea:false },
             ...(ZOOM.yv ? { min: ZOOM.yv[0], max: ZOOM.yv[1] } : {}) },
         ys:{ position:'right', display: showS, title:{ display:true, text:'dBm / dB' }, grid:{ drawOnChartArea:false } },
+        yp:{ position:'right', display: showP, min:0, max:25, title:{ display:true, text:'bar' }, grid:{ drawOnChartArea:false } },
       },
       onResize: () => setTimeout(() => renderScroll(), 0),
       plugins:{ legend:{ display:false }, tooltip:{ enabled:false } }
@@ -1632,6 +1641,7 @@ function hookHover(chart){
       if (has('alarms')) html += `<div>Alarms : ${r ? ((r.alarms||[]).length ? `<b style="color:#ff9b9b">${esc(r.alarms.join(', '))}</b>` : 'none') : '–'}</div>`;
       if (has('temps')) html += `<div class="grid5">${[1,2,3,4,5].map(n=>`<span>${esc(tName(n))}</span>`).join('')}${[1,2,3,4,5].map(n=>`<b>${b?num(b['temp'+n]):'–'}</b>`).join('')}</div>`;
       if (has('power')) html += `<div class="grid5" style="grid-template-columns:repeat(2,auto);justify-content:start"><span>DC1</span><span>DC2</span><b>${b?num(b.dc1):'–'}</b><b>${b?num(b.dc2):'–'}</b></div>`;
+      if (has('pressure')) html += `<div class="grid5" style="grid-template-columns:repeat(3,auto);justify-content:start"><span>P1</span><span>P2</span><span>P3</span>${[1,2,3].map(n=>`<b>${b && b['pres'+n] != null ? Number(b['pres'+n]).toFixed(1) + ' bar' : '--'}</b>`).join('')}</div>`;   // B042
       if (b && (b.rsrp != null || b.sig != null)){        // B041
         const q = v => v == null ? '' : v >= -90 ? ' good' : v >= -105 ? ' fair' : v >= -115 ? ' poor' : ' very poor';
         const qc = v => v == null ? '' : v >= -90 ? '#7ee2a8' : v >= -105 ? '#ffe08a' : v >= -115 ? '#ffb35c' : '#ff9b9b';
@@ -2326,6 +2336,15 @@ async function loadHist(){
   } catch(e){ $('ctlHist').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
 
+// B042: "P1 4.2 bar | P2 12.6 bar | P3 -- (absent)". pres_status per sensor: 0 OK, 1 absent, 2 fault (live rows only)
+function presText(r){
+  const st = Array.isArray(r.pres_status) ? r.pres_status : [];
+  return [1,2,3].map(n => {
+    const v = r['pres'+n], s = st[n-1];
+    const tag = s === 1 ? ' <span class="mute">(absent)</span>' : s === 2 ? ' <b style="color:#dc2626">(fault)</b>' : '';
+    return `P${n} <b>${v != null ? Number(v).toFixed(1) + ' bar' : '--'}</b>${tag}`;
+  }).join(' &nbsp;|&nbsp; ');
+}
 function renderLatest(r){
   const t = $('setTable');
   if (!r){ t.innerHTML = '<tr><td class="mute">No data.</td></tr>'; return; }
@@ -2333,6 +2352,7 @@ function renderLatest(r){
   let h = `<tr><td>As of</td><td>${fmtTs(r.ts)}</td></tr>`;
   if (has('temps')) h += `<tr><td>temp1–temp5</td><td>${[1,2,3,4,5].map(n=>num(r['temp'+n])).join(' · ')} °C</td></tr>`;
   if (has('power')) h += `<tr><td>dc1 / dc2</td><td>${num(r.dc1)} / ${num(r.dc2)} V</td></tr>`;
+  if (has('pressure')) h += `<tr><td>Pressure</td><td>${presText(r)}</td></tr>`;   // B042
   if (has('settings')) h += `
     <tr><td>Scenario / code</td><td>${esc(r.scenario)} / ${esc(r.code)}</td></tr>
     <tr><td>sp (setpoints)</td><td>${arr(r.sp)}</td></tr>
