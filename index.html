@@ -190,6 +190,34 @@
   .fwkv td:first-child{width:110px}
   .fwkv input[type=text]{margin:0}
   #pfRole{margin-bottom:2px}
+  /* ===== B044 ===== */
+  .subtabs.top{margin:0 0 14px;border-bottom:1px solid var(--line)}
+  .subtabs.top button{font-size:15px}
+  .badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:600;line-height:18px;margin-left:4px}
+  #alertPill{background:#fde2e2;border-color:#d64545;color:#8a1c1c;font-weight:600}
+  th.sort{cursor:pointer;user-select:none}
+  th.sort:hover{color:var(--ink)}
+  th.sort.on{color:var(--ink)}
+  .arng.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+  .bulk{margin-top:10px;padding:8px 10px;background:#eef3ff;border:1px solid #c9d6f2;border-radius:var(--radius-sm)}
+  .bulk input{margin:0 !important}
+  .altable td{vertical-align:top}
+  tr.alclosed td{color:var(--mute)}
+  tr.alclosed td b{color:var(--mute)}
+  #listView .note{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.4}
+  .msel{position:relative;margin-bottom:10px}
+  .mchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .mchip{display:inline-flex;align-items:center;gap:2px;background:var(--soft);border-radius:12px;padding:2px 4px 2px 9px;font-size:12px}
+  .mchip button{border:none;background:none;padding:0 4px;font-size:14px;line-height:1;color:var(--mute)}
+  #pfMSearch{margin-bottom:0 !important;width:100%;padding:9px;border:1px solid var(--line);border-radius:6px}
+  input[type=search]{padding:6px 9px;border:1px solid var(--line);border-radius:6px}
+  .altable td:nth-child(5){min-width:170px}
+  .altable td:nth-child(9){min-width:300px}
+  .altable td{padding:6px 8px}
+  .mlist{position:absolute;left:0;right:0;top:100%;z-index:10;max-height:280px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:0 6px 18px rgba(0,0,0,.1);padding:4px}
+  .mlist label.mopt{display:flex !important;gap:8px;align-items:center;padding:5px 6px;margin:0 !important;font-size:13px;color:var(--ink);cursor:pointer;border-radius:4px}
+  .mlist label.mopt:hover{background:var(--hover)}
+  .mlist .mall{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);border-radius:0;font-size:12px;color:var(--acc);padding:5px 6px}
 </style>
 </head>
 <body>
@@ -201,6 +229,7 @@
     <button id="tabFirmware" class="hidden">Firmware</button>
     <button id="tabAccess" class="hidden">People</button>
   </div>
+  <button id="alertPill" class="hidden" title="Open the Alarms page"></button>
   <span id="crumb" class="mute"></span>
   <span class="flex1"></span>
   <small id="who"></small>
@@ -223,22 +252,67 @@
 </div>
 
 <main id="app" class="hidden">
-  <!-- ALERTS (B014): machines offline now, and reboots in the last 24 h -->
-  <div id="alertBox" class="card alert hidden"></div>
-  <!-- MACHINE LIST -->
+  <!-- MACHINES TAB (B044): Machines / Alarms / Manage -->
   <section id="listView">
-    <div class="card">
-      <div class="row" style="margin-bottom:10px">
-        <h2 style="margin:0">Machines</h2><span class="flex1"></span>
-        <span class="mute" id="listUpdated"></span>
-        <button id="refreshBtn">Refresh</button>
-        <button id="mNew" class="primary hidden">+ Add machine</button>
-      </div>
-      <div class="scroll"><table><thead id="machineHead"></thead><tbody id="machineRows"></tbody></table></div>
+    <div class="subtabs top" id="mTabs">
+      <button data-v="live" class="on">Machines</button>
+      <button data-v="alarms">Alarms <span class="badge hidden" id="alBadge"></span></button>
+      <button data-v="manage" class="hidden" id="mTabManage">Manage <span class="badge hidden" id="mgBadge"></span></button>
     </div>
-    <!-- B043: modems with no machine, and machines with no modem (admin / service) -->
-    <div id="unlinkedBox" class="card info hidden"></div>
-    <div id="mSlotList" class="hidden"></div>
+
+    <div id="vLive">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">Machines</h2>
+          <input id="mSearch" type="search" placeholder="Search serial, name or IMEI" style="width:260px">
+          <span class="mute" id="listCount"></span>
+          <span class="flex1"></span>
+          <span class="mute" id="listUpdated"></span>
+          <button id="refreshBtn">Refresh</button>
+        </div>
+        <div class="scroll"><table><thead id="machineHead"></thead><tbody id="machineRows"></tbody></table></div>
+        <div class="note">Click a column name to sort, click again to reverse. Status: online first, then the machine silent the longest.</div>
+      </div>
+    </div>
+
+    <div id="vAlarms" class="hidden">
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">Alarms and alerts</h2><span class="flex1"></span>
+          <button class="arng" data-d="1">24 h</button><button class="arng" data-d="7">7 days</button><button class="arng" data-d="30">30 days</button>
+          <input id="alFrom" type="datetime-local"> <span class="mute">to</span> <input id="alTo" type="datetime-local"> <button id="alShow">Show</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <select id="alStatus"><option value="all">Open and closed</option><option value="open">Open only</option><option value="closed">Closed only</option></select>
+          <select id="alKind"><option value="">All types</option><option value="alarm">Alarms</option><option value="offline">Offline / switched off</option><option value="reboot">Restarts</option></select>
+          <input id="alSearch" type="search" placeholder="Search machine, IMEI, alarm or note" style="width:260px">
+          <span class="flex1"></span><span id="alSummary" class="mute" style="font-size:13px"></span>
+        </div>
+        <div class="row bulk hidden" id="alBulk">
+          <b id="alSelN">0</b> selected
+          <input id="alNote" type="text" placeholder="Note, for example: sensor unplugged on bench" style="flex:1;min-width:220px">
+          <button class="primary" id="alClose">Close selected</button><button id="alReopen">Reopen selected</button>
+        </div>
+        <div class="scroll" style="margin-top:8px"><table class="altable"><thead id="alHead"></thead><tbody id="alRows"></tbody></table></div>
+        <div class="note">Shows everything that was running at any time inside the range. Alarm = alarm reported by the controller. Offline = no data for 15 min or more, or the controller was switched off. Restart = the controller restarted for a reason other than power on (watchdog, software, reset pin). Close an alert once someone has checked it; type a note first to save it with the close. Updated every 2 min.</div>
+      </div>
+    </div>
+
+    <div id="vManage" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">All machines</h2>
+          <input id="mgSearch" type="search" placeholder="Search serial, name, IMEI or product" style="width:260px">
+          <label class="mute" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="mgNeeds"> Needs something only</label>
+          <span class="flex1"></span><span id="mgSummary" class="mute" style="font-size:13px"></span>
+          <button id="mgRefresh">Refresh</button>
+          <button id="mNew" class="primary hidden">+ Add machine</button>
+        </div>
+        <div class="scroll"><table><thead id="mgHead"></thead><tbody id="mgRows"></tbody></table></div>
+        <div class="note">One row per machine (serial number), plus modems that are not linked to a machine. Click a row to open its Setup tab. Amber = needs doing; "main update 235" = a newer file of its product is uploaded.</div>
+      </div>
+      <div id="mSlotList" class="hidden"></div>
+    </div>
   </section>
 
   <!-- MACHINE PAGE (B043: Overview / Control / Setup) -->
@@ -457,14 +531,7 @@
 
   <!-- FIRMWARE (B043, admin / service): products, files, upload, which machine runs what -->
   <section id="firmwareView" class="hidden">
-    <div class="card">
-      <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Machines and their firmware</h2><span class="flex1"></span><button id="fwFleetRefresh">Refresh</button></div>
-      <div class="scroll"><table>
-        <thead><tr><th>Machine</th><th>Name</th><th>Product</th><th>Main board</th><th>UI board</th><th>Newest file</th><th>Last update</th></tr></thead>
-        <tbody id="fwFleetRows"></tbody>
-      </table></div>
-      <div class="note">Click a machine to open its Setup tab and update it. Amber = a newer file of its product is uploaded.</div>
-    </div>
+    <div class="card info" style="padding:10px 16px">Which machine runs which build, and which need an update: <a href="#" id="goManage">Machines › Manage</a>.</div>
     <div class="grid">
       <div class="card form">
         <h2>Upload a new firmware file</h2>
@@ -526,8 +593,13 @@
         </div>
         <div class="note" id="pfRoleNote" style="margin-top:4px"></div>
         <label style="margin-top:10px">Machines this person can see</label>
-        <div class="checks"><label><input type="checkbox" id="pfAll"> All machines (also new ones added later)</label></div>
-        <div class="checks" id="pfMachines"></div>
+        <div class="seg2" id="pfScope" style="margin-bottom:8px"><button data-s="all">All machines (also new ones)</button><button data-s="pick">Pick machines</button></div>
+        <input type="checkbox" id="pfAll" class="hidden">
+        <div id="pfPick" class="msel">
+          <div id="pfChips" class="mchips"></div>
+          <input id="pfMSearch" type="search" placeholder="Type to search serial, name or IMEI, then tick" autocomplete="off">
+          <div id="pfMachines" class="mlist hidden"></div>
+        </div>
         <label>What this person sees <a href="#" id="pfDefaults" style="font-size:12px;margin-left:6px">Reset to role default</a></label>
         <div class="checks" id="pfSections"></div>
         <div class="checks"><label><input type="checkbox" id="pfActive" checked> Active (untick to block)</label></div>
@@ -538,7 +610,7 @@
     </div>
   </section>
 
-  <p class="mute" style="text-align:center;font-size:12px">Build B043 · Freezigo IoT Dashboard</p>
+  <p class="mute" style="text-align:center;font-size:12px">Build B044 · Freezigo IoT Dashboard</p>
 </main>
 
 <script>
@@ -555,7 +627,7 @@ window.showErp('')
 // B012: "Update" button. GitHub Pages lets browsers keep the page for up to 10 min, so a new build can look missing.
 // The button asks the server for the newest page (no cache) and reloads with a fresh address if the build is newer.
 (function(){
-  var BUILD = 'B042';
+  var BUILD = ((document.body.innerHTML.match(/Build (B\d+) ·/) || [])[1]) || 'B000';   // B044: from the footer, never typed twice
   var btn = document.getElementById('updBtn');
   function latest(){
     return fetch(location.pathname + '?nc=' + Date.now(), { cache: 'no-store' })
@@ -671,13 +743,14 @@ async function startInner(){
   $('tabAccess').classList.toggle('hidden', !ME.is_admin);           // B043: People, admin only
   $('tabFirmware').classList.toggle('hidden', !canSvc());           // B043: Firmware, admin and service
   $('mNew').classList.toggle('hidden', !canSvc());
+  $('mTabManage').classList.toggle('hidden', !canSvc());
   // hide sections the person may not see
   document.querySelectorAll('.sec-temps').forEach(el=>el.classList.toggle('hidden', !has('temps')));
   document.querySelectorAll('.sec-power').forEach(el=>el.classList.toggle('hidden', !has('power')));
   document.querySelectorAll('.sec-io').forEach(el=>el.classList.toggle('hidden', !has('io')));
   document.querySelectorAll('.sec-events').forEach(el=>el.classList.toggle('hidden', !has('alarms') && !has('settings')));
   const qs = new URLSearchParams(location.search), imei = qs.get('imei');
-  imei ? openMachine(imei, qs.get('tab')) : showList();
+  imei ? openMachine(imei, qs.get('tab')) : showList(qs.get('view') || 'live');
   startHealth();   // B014 alerts
 }
 function showLogin(msg, email){
@@ -826,28 +899,10 @@ async function loadFwFiles(){
 }
 const alertMsg = m => { $('fwUpMsg').className = 'err'; $('fwUpMsg').textContent = m; };
 // after an upload, refresh this machine's update choices
-const fwAfterUpload = () => { loadFwFleet(); if (CTL) loadFwCard(CTL.imei); };
+const fwAfterUpload = () => { FW_FILES_AT = 0; if (CTL) loadFwCard(CTL.imei); };
 // ---- B043: Firmware tab ----
-async function openFirmware(){ await loadFwLines(); loadFwFiles(); loadFwFleet(); }
-async function loadFwFleet(){
-  const tb = $('fwFleetRows');
-  try {
-    const [st, files] = await Promise.all([api('fw_status'), api('fw_list', {})]);
-    if (!machinesCache.length){ try { machinesCache = (await api('machines')).rows; } catch(e){} }
-    FW_ALL = files.rows.filter(f => f.board === 'main'); FW_FILES_AT = Date.now();
-    const newest = {}; files.rows.filter(f => f.status === 'ready').forEach(f => { const k = f.line + '|' + f.board; newest[k] = Math.max(newest[k] || 0, f.build); });
-    tb.innerHTML = st.rows.length ? st.rows.map(x => {
-      const m = machinesCache.find(r => r.imei === x.imei) || {}, nm = newest[(x.fw_line || '') + '|main'], nu = newest[(x.fw_line || '') + '|ui'];
-      const oldM = nm && x.fw_num && x.fw_num < nm, oldU = nu && x.ui_fw != null && Number(x.ui_fw) < nu;
-      return `<tr class="click" data-imei="${esc(x.imei)}"><td><b>${esc(m.serial_no || x.serial_no || '–')}</b> <span class="mute" style="font-size:11px">${esc(x.imei)}</span></td><td>${esc(m.label || '')}</td>
-        <td>${x.fw_line ? esc(x.fw_line) : '<span class="amber">not set</span>'}</td><td${oldM ? ' class="amber"' : ''}>${x.fw ? esc(x.fw) + ' <span class="mute">(' + (x.fw_num ?? '?') + ')</span>' : '–'}</td>
-        <td${oldU ? ' class="amber"' : ''}>${x.ui_fw ?? '–'}</td><td>${nm ? 'main ' + nm : ''}${nu ? (nm ? ' · ' : '') + 'UI ' + nu : ''}${!nm && !nu ? '<span class="mute">–</span>' : ''}</td>
-        <td>${x.fw_cmd_id ? `build ${esc(x.fw_cmd_build)} · ${esc(x.fw_cmd_status)} · ${fmtT(x.fw_cmd_at)}` : '<span class="mute">–</span>'}</td></tr>`;
-    }).join('') : '<tr><td colspan="7" class="mute">No machine has sent a boot message yet.</td></tr>';
-    tb.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openMachine(tr.dataset.imei, 'setup'));
-  } catch(e){ tb.innerHTML = `<tr><td colspan="7" class="err">${esc(e.message)}</td></tr>`; }
-}
-$('fwFleetRefresh').onclick = loadFwFleet;
+async function openFirmware(){ await loadFwLines(); loadFwFiles(); }
+$('goManage').onclick = e => { e.preventDefault(); showTab('machines'); showList('manage'); };
 $('fwFilesLine').onchange = loadFwFiles;
 $('goFw').onclick = e => { e.preventDefault(); showTab('firmware'); };
 
@@ -1068,17 +1123,9 @@ async function loadHealth(){
   const now = Date.now();
   const off = rows.filter(r => r.last_rx && (now - new Date(r.last_rx))/1000 >= limitOf(r));
   const reb = rows.filter(r => r.last_boot && (now - new Date(r.last_boot)) < 24*3600e3);
-  const box = $('alertBox');
-  let h = '';
-  off.forEach(r => { h += `<div>⚠ <b>${nm(r.imei)}</b> is <b style="color:var(--bad)">offline</b>: no data for ${ago(r.last_rx)} (last message ${fmtTs(r.last_rx)}).` +
-    (r.last_boot ? ` <span class="mute">Last boot ${fmtTs(r.last_boot)}, ${esc(rstText(r.boot_reason))}.</span>` : '') + `</div>`; });
-  reb.forEach(r => { h += `<div>↻ <b>${nm(r.imei)}</b> rebooted at ${fmtTs(r.last_boot)} <span class="mute">(${esc(rstText(r.boot_reason))}, firmware ${esc(r.boot_fw||'?')}; ${r.boots_24h} boot(s) and ${r.gaps_24h} data gap(s) in 24 h)</span></div>`; });
-  box.innerHTML = h ? '<h2 style="margin-bottom:6px">Alerts</h2>' + h : '';
-  box.classList.toggle('hidden', !h);
-  box.classList.toggle('info', !off.length);
   document.title = (off.length ? `(${off.length} offline) ` : '') + 'Freezigo IoT Dashboard';
 }
-function startHealth(){ loadHealth(); clearInterval(healthTimer); healthTimer = setInterval(loadHealth, 30000); }
+function startHealth(){ loadHealth(); loadAlertCount(); clearInterval(healthTimer); healthTimer = setInterval(() => { loadHealth(); loadAlertCount(); }, 30000); }
 
 // ---- Reboots and data gaps for one machine (B014) ----
 async function loadGaps(from, to){
@@ -1103,30 +1150,79 @@ async function loadGaps(from, to){
 }
 
 // ---- Machine list ----
-function listHead(){
-  const c = ['Status','Machine','IMEI','Last seen','FW'];
-  if (has('temps')) c.push('temp1','temp2','temp3','temp4','temp5');
-  if (has('power')) c.push('dc1','dc2');
-  if (has('pressure')) c.push('P1','P2','P3');
-  if (has('settings')) c.push('Scenario');
-  if (has('alarms')) c.push('Alarms');
+// ===================== B044: Machines tab = Machines / Alarms / Manage =====================
+let LIST_VIEW = 'live', FWMAP = {}, FW_NEWEST = null;
+// ---- sortable tables: click a column head to sort, click again to reverse ----
+const SORTS = { live: { k: 'status', d: 1 }, alarms: { k: 'start', d: -1 }, manage: { k: 'needs', d: -1 } };
+function cmpVals(a, b){
+  const na = a == null || a === '' || (typeof a === 'number' && isNaN(a)), nb = b == null || b === '' || (typeof b === 'number' && isNaN(b));
+  if (na || nb) return na && nb ? 0 : na ? 1 : -1;                  // empty values always at the bottom
+  return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'en', { numeric: true });
+}
+function sortRows(rows, view, keyOf){
+  const s = SORTS[view];
+  return rows.map((r, i) => [r, keyOf(r, s.k), i]).sort((x, y) => {
+    const na = x[1] == null || x[1] === '', nb = y[1] == null || y[1] === '';
+    if (na || nb) return na && nb ? x[2] - y[2] : na ? 1 : -1;
+    return (cmpVals(x[1], y[1]) * s.d) || x[2] - y[2];
+  }).map(x => x[0]);
+}
+function headHtml(view, cols){
+  const s = SORTS[view];
+  return '<tr>' + cols.map(([label, k]) => k ? `<th class="sort${s.k === k ? ' on' : ''}" data-k="${k}">${label}${s.k === k ? (s.d > 0 ? ' ▲' : ' ▼') : ''}</th>` : `<th>${label}</th>`).join('') + '</tr>';
+}
+function wireHead(el, view, rerender){
+  el.querySelectorAll('th.sort').forEach(th => th.onclick = () => {
+    const s = SORTS[view];
+    if (s.k === th.dataset.k) s.d = -s.d; else { s.k = th.dataset.k; s.d = ['last','start','end','dur','alarms','needs'].includes(th.dataset.k) ? -1 : 1; }
+    rerender();
+  });
+}
+const findText = (q, ...vals) => { q = q.trim().toLowerCase(); return !q || vals.some(v => String(v ?? '').toLowerCase().includes(q)); };
+
+// ---- Machines (live list) ----
+function listCols(){
+  const c = [['Status','status'], ['Machine','machine'], ['IMEI','imei'], ['Last seen','last'], ['FW','fw']];
+  if (has('temps')) [1,2,3,4,5].forEach(n => c.push(['temp' + n, 'temp' + n]));
+  if (has('power')) c.push(['dc1','dc1'], ['dc2','dc2']);
+  if (has('pressure')) c.push(['P1','pres1'], ['P2','pres2'], ['P3','pres3']);
+  if (has('settings')) c.push(['Scenario','scenario']);
+  if (has('alarms')) c.push(['Alarms','alarms']);
   return c;
 }
+function liveKey(r, k){
+  const age = (Date.now() - new Date(r.received_at)) / 1000;
+  switch (k){
+    case 'status': return (isOnline(r) ? 0 : 1e9) + age;                   // online first, then the longest silent last
+    case 'machine': return r.serial_no || r.label || '~' + r.imei;
+    case 'imei': return r.imei;
+    case 'last': return new Date(r.received_at).getTime();
+    case 'fw': return FWMAP[r.imei] ? FWMAP[r.imei].fw_num : null;
+    case 'scenario': return r.scenario;
+    case 'alarms': return (r.alarms || []).length;
+  }
+  const v = r[k]; return v == null || v === -999 ? null : Number(v);
+}
 async function loadList(){
-  const head = listHead();
-  $('machineHead').innerHTML = '<tr>' + head.map(h=>`<th>${h}</th>`).join('') + '</tr>';
-  const tb = $('machineRows');
   try { machinesCache = (await api('machines')).rows; }
-  catch(e){ tb.innerHTML = `<tr><td colspan="${head.length}" class="err">${esc(e.message)}</td></tr>`; return; }
-  // B041: firmware per machine; amber when older than the newest ready main file (admins only know the files)
-  const fwMap = {}; let newest = null;
-  try { (await api('fw_status')).rows.forEach(r => fwMap[r.imei] = r); } catch(e){}
-  if (canSvc()){ try { if (!FW_FILES_AT || Date.now() - FW_FILES_AT > 300e3){ FW_ALL = (await api('fw_list', { board:'main' })).rows; FW_FILES_AT = Date.now(); } newest = {}; FW_ALL.filter(f => f.status === 'ready').forEach(f => newest[f.line] = Math.max(newest[f.line] || 0, f.build)); } catch(e){} }
-  if (!machinesCache.length){ tb.innerHTML = `<tr><td colspan="${head.length}" class="mute">No machines for this login yet.</td></tr>`; return; }
-  tb.innerHTML = machinesCache.map(r => {
-    const fv = fwMap[r.imei], fn = fv && fv.fw_num, nw = fv && newest && newest[fv.fw_line];
+  catch(e){ $('machineRows').innerHTML = `<tr><td colspan="9" class="err">${esc(e.message)}</td></tr>`; return; }
+  try { FWMAP = {}; (await api('fw_status')).rows.forEach(r => FWMAP[r.imei] = r); } catch(e){}
+  if (canSvc()){ try { if (!FW_FILES_AT || Date.now() - FW_FILES_AT > 300e3){ FW_ALL = (await api('fw_list', { board:'main' })).rows; FW_FILES_AT = Date.now(); }
+    FW_NEWEST = {}; FW_ALL.filter(f => f.status === 'ready').forEach(f => FW_NEWEST[f.line] = Math.max(FW_NEWEST[f.line] || 0, f.build)); } catch(e){} }
+  renderList();
+  $('listUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB');
+}
+function renderList(){
+  const cols = listCols(), q = $('mSearch').value;
+  $('machineHead').innerHTML = headHtml('live', cols); wireHead($('machineHead'), 'live', renderList);
+  const tb = $('machineRows');
+  const rows = sortRows(machinesCache.filter(r => findText(q, r.serial_no, r.label, r.imei)), 'live', liveKey);
+  $('listCount').textContent = q ? `${rows.length} of ${machinesCache.length}` : `${machinesCache.length} machine${machinesCache.length === 1 ? '' : 's'}`;
+  if (!rows.length){ tb.innerHTML = `<tr><td colspan="${cols.length}" class="mute">${machinesCache.length ? 'No machine matches the search.' : 'No machines for this login yet.'}</td></tr>`; return; }
+  tb.innerHTML = rows.map(r => {
+    const fv = FWMAP[r.imei], fn = fv && fv.fw_num, nw = fv && FW_NEWEST && FW_NEWEST[fv.fw_line];
     let t = `<td>${statusHtml(r)}</td><td>${r.serial_no ? `<b>${esc(r.serial_no)}</b>${r.label ? ' · ' + esc(r.label) : ''}` : (r.label ? esc(r.label) : '<span class="mute">no machine</span>')}</td><td class="mute" style="font-size:12px">${esc(r.imei)}</td><td title="${fmtTs(r.received_at)}">${ago(r.received_at)}</td>`
-      + `<td title="${esc(fv && fv.fw || '')}">${fn ? `<span${nw && fn < nw ? ' style="color:#b45309;font-weight:600" title="Newer ' + esc(fv.fw_line) + ' firmware ' + nw + ' is available"' : ''}>${fn}</span>${fv.fw_line ? ` <span class="mute" style="font-size:11px">${esc(fv.fw_line)}</span>` : ''}` : '<span class="mute">–</span>'}</td>`;
+      + `<td title="${esc(fv && fv.fw || '')}">${fn ? `<span${nw && fn < nw ? ' class="amber" title="Newer ' + esc(fv.fw_line) + ' firmware ' + nw + ' is available"' : ''}>${fn}</span>${fv.fw_line ? ` <span class="mute" style="font-size:11px">${esc(fv.fw_line)}</span>` : ''}` : '<span class="mute">–</span>'}</td>`;
     if (has('temps')) t += [1,2,3,4,5].map(n=>`<td>${num(r['temp'+n])}</td>`).join('');
     if (has('power')) t += `<td>${num(r.dc1)}</td><td>${num(r.dc2)}</td>`;
     if (has('pressure')) t += [1,2,3].map(n => { const v = r['pres'+n], s = (r.pres_status||[])[n-1]; return `<td${s===2?' style="color:#dc2626" title="fault"':''}>${v != null ? Number(v).toFixed(1) : '--'}</td>`; }).join('');
@@ -1135,19 +1231,191 @@ async function loadList(){
     return `<tr class="click" data-imei="${esc(r.imei)}">${t}</tr>`;
   }).join('');
   tb.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openMachine(tr.dataset.imei));
-  $('listUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB');
-  loadUnlinked();
 }
-function showList(){
+$('mSearch').oninput = renderList;
+
+function showList(view){
   closeCtl(); SUB = 'overview';
   current = null;
-  history.replaceState(null,'',location.pathname);
-  $('mSlotList').classList.add('hidden');
+  if (view) LIST_VIEW = view;
+  if (LIST_VIEW === 'manage' && !canSvc()) LIST_VIEW = 'live';
+  history.replaceState(null, '', location.pathname + (LIST_VIEW !== 'live' ? '?view=' + LIST_VIEW : ''));
   $('accessView').classList.add('hidden'); $('firmwareView').classList.add('hidden'); clearInterval(FW_TIMER); $('detailView').classList.add('hidden'); $('listView').classList.remove('hidden'); $('crumb').textContent='';
-  loadList(); clearInterval(listTimer); listTimer = setInterval(loadList, LIST_REFRESH_MS);
+  $('tabMachines').classList.add('on'); $('tabAccess').classList.remove('on'); $('tabFirmware').classList.remove('on');
+  document.querySelectorAll('#mTabs button').forEach(b => b.classList.toggle('on', b.dataset.v === LIST_VIEW));
+  $('vLive').classList.toggle('hidden', LIST_VIEW !== 'live'); $('vAlarms').classList.toggle('hidden', LIST_VIEW !== 'alarms'); $('vManage').classList.toggle('hidden', LIST_VIEW !== 'manage');
+  clearInterval(listTimer);
+  if (LIST_VIEW === 'live'){ loadList(); listTimer = setInterval(loadList, LIST_REFRESH_MS); }
+  if (LIST_VIEW === 'alarms') loadAlarms();
+  if (LIST_VIEW === 'manage'){ $('mSlotList').classList.add('hidden'); loadManage(true); }
 }
+document.querySelectorAll('#mTabs button').forEach(b => b.onclick = () => showList(b.dataset.v));
 $('refreshBtn').onclick = loadList;
-$('backBtn').onclick = showList;
+$('backBtn').onclick = () => showList();
+
+// ---- open alerts: red button in the header and a count on the Alarms tab ----
+async function loadAlertCount(){
+  if (!ME) return;
+  let n; try { n = (await api('alert_count')).open; } catch(e){ return; }
+  $('alertPill').textContent = `${n} open alert${n === 1 ? '' : 's'}`;
+  $('alertPill').classList.toggle('hidden', !n);
+  $('alBadge').textContent = n; $('alBadge').classList.toggle('hidden', !n);
+}
+$('alertPill').onclick = () => { showTab('machines'); showList('alarms'); };
+
+// ---- Alarms: every alarm, offline period and restart of every machine in a time range ----
+const ALARM_TXT = { low_batt:'Low battery', pressure:'Pressure (DI)', voltage:'Voltage (DI)', s_room:'Sensor fail: room', s_evap:'Sensor fail: evaporator', s_evap_in:'Sensor fail: evaporator inlet',
+  s_tank:'Sensor fail: tank', s_disch:'Sensor fail: discharge', hitemp:'High discharge temperature' };
+const OFF_TXT = { no_data:'No data (controller kept running)', controller_off:'Controller switched off', restarted:'No data, then restarted', no_data_now:'No data now' };
+const KIND_TXT = { alarm:'Alarm', offline:'Offline', reboot:'Restart' };
+let AL = { rows: [], sel: new Set(), can: false, from: null, to: null };
+const alWhat = a => a.kind === 'alarm' ? (ALARM_TXT[a.code] || a.code) : a.kind === 'offline' ? (OFF_TXT[a.info?.cause] || 'No data') : 'Restart: ' + rstText(a.code);
+const alEnd = a => a.end_ts ? new Date(a.end_ts).getTime() : (a.kind === 'reboot' ? new Date(a.start_ts).getTime() : Date.now());
+const fmtSpan = s => { s = Math.max(0, Math.round(s)); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`; };
+function mLabel(imei){
+  const m = machinesCache.find(r => r.imei === imei);
+  if (m && (m.serial_no || m.label)) return [m.serial_no, m.label].filter(Boolean).join(' · ');
+  const l = MADM && MADM.links.find(x => x.imei === imei && !x.to_ts); return l ? l.serial_no : '';
+}
+function alRange(days){
+  const to = new Date(), from = new Date(to - days * 86400e3);
+  $('alFrom').value = toLocalInput(from); $('alTo').value = toLocalInput(to);
+  document.querySelectorAll('.arng').forEach(b => b.classList.toggle('on', Number(b.dataset.d) === days));
+}
+async function loadAlarms(){
+  if (!$('alFrom').value) alRange(7);
+  const from = new Date($('alFrom').value), to = new Date($('alTo').value);
+  if (isNaN(from) || isNaN(to) || from >= to){ $('alSummary').textContent = 'Pick a valid From and To.'; return; }
+  if (to - from > 92 * 86400e3){ $('alSummary').textContent = 'Pick at most 92 days.'; return; }
+  $('alSummary').textContent = 'Loading…';
+  if (!machinesCache.length){ try { machinesCache = (await api('machines')).rows; } catch(e){} }
+  try {
+    const r = await api('alerts', { from: from.toISOString(), to: to.toISOString(), status: $('alStatus').value, kind: $('alKind').value });
+    AL = { rows: r.rows, sel: new Set(), can: r.can_close, truncated: r.truncated };
+  } catch(e){ $('alRows').innerHTML = `<tr><td colspan="11" class="err">${esc(e.message)}</td></tr>`; $('alSummary').textContent = ''; return; }
+  renderAlarms(); loadAlertCount();
+}
+function alKey(a, k){
+  switch (k){
+    case 'status': return a.status; case 'machine': return mLabel(a.imei) || '~' + a.imei; case 'kind': return a.kind; case 'what': return alWhat(a);
+    case 'start': return new Date(a.start_ts).getTime(); case 'end': return a.end_ts ? new Date(a.end_ts).getTime() : Infinity;
+    case 'dur': return alEnd(a) - new Date(a.start_ts).getTime(); case 'closed': return a.closed_at ? new Date(a.closed_at).getTime() : null;
+  }
+}
+function alValues(a){
+  const i = a.info || {}, p = [];
+  if (i.scenario) p.push(esc(i.scenario));
+  const t = [1,2,3,4,5].map(n => i['temp' + n]); if (t.some(v => v != null)) p.push('T ' + t.map(v => v == null || v === -999 ? '–' : Number(v).toFixed(1)).join(' / ') + ' °C');
+  if (i.dc2 != null) p.push(`DC2 ${Number(i.dc2).toFixed(1)} V`);
+  const pr = [1,2,3].map(n => i['pres' + n]); if (pr.some(v => v != null)) p.push('P ' + pr.map(v => v == null ? '–' : Number(v).toFixed(1)).join(' / ') + ' bar');
+  if (i.rsrp != null) p.push(`RSRP ${i.rsrp}`);
+  if (i.fw) p.push('firmware ' + esc(i.fw)); if (i.uptime_s != null) p.push('was running ' + fmtSpan(i.uptime_s));
+  return p.join(' · ') || '<span class="mute">–</span>';
+}
+function renderAlarms(){
+  const q = $('alSearch').value;
+  const rows = sortRows(AL.rows.filter(a => findText(q, mLabel(a.imei), a.imei, alWhat(a), a.code, a.note)), 'alarms', alKey);
+  const cols = [[AL.can ? '<input type="checkbox" id="alAll" title="Select all shown">' : '', null], ['Status','status'], ['Machine','machine'], ['Type','kind'], ['What','what'], ['Started','start'], ['Ended','end'], ['Length','dur'], ['Values when it started', null], ['Closed','closed'], ['', null]];
+  $('alHead').innerHTML = headHtml('alarms', cols); wireHead($('alHead'), 'alarms', renderAlarms);
+  const open = AL.rows.filter(a => a.status === 'open').length, byK = k => AL.rows.filter(a => a.kind === k).length;
+  $('alSummary').textContent = `${AL.rows.length} in range${AL.truncated ? ' (first 3000)' : ''} · ${open} open · ${byK('alarm')} alarms, ${byK('offline')} offline, ${byK('reboot')} restarts` + (q ? ` · ${rows.length} match the search` : '');
+  $('alRows').innerHTML = rows.length ? rows.map(a => {
+    const running = !a.end_ts && a.kind !== 'reboot';
+    return `<tr data-id="${a.id}" class="${a.status === 'open' ? 'alopen' : 'alclosed'}">
+      <td>${AL.can ? `<input type="checkbox" data-sel="${a.id}" ${AL.sel.has(a.id) ? 'checked' : ''}>` : ''}</td>
+      <td>${a.status === 'open' ? '<span class="tag bad">open</span>' : '<span class="tag">closed</span>'}</td>
+      <td><b>${esc(mLabel(a.imei) || '–')}</b><br><span class="mute" style="font-size:11px">${esc(a.imei)}</span></td>
+      <td>${KIND_TXT[a.kind]}</td><td style="white-space:normal">${esc(alWhat(a))}</td>
+      <td>${fmtTs(a.start_ts)}</td><td>${a.kind === 'reboot' ? '<span class="mute">–</span>' : running ? '<b style="color:var(--bad)">still running</b>' : fmtTs(a.end_ts)}</td>
+      <td>${a.kind === 'reboot' ? '<span class="mute">–</span>' : fmtSpan((alEnd(a) - new Date(a.start_ts)) / 1000)}</td>
+      <td style="white-space:normal;font-size:12px">${alValues(a)}</td>
+      <td style="white-space:normal;font-size:12px">${a.status === 'closed' ? `${esc((a.closed_by || '').split('@')[0])} · ${fmtT(a.closed_at)}${a.note ? '<br><i>' + esc(a.note) + '</i>' : ''}` : (a.note ? '<i>' + esc(a.note) + '</i>' : '')}</td>
+      <td><button class="tg" data-graph="${a.id}">Graph</button>${AL.can ? ` <button class="tg" data-one="${a.id}">${a.status === 'open' ? 'Close' : 'Reopen'}</button>` : ''}</td></tr>`;
+  }).join('') : `<tr><td colspan="11" class="mute">Nothing in this range${q ? ' for this search' : ''}.</td></tr>`;
+  const sync = () => { $('alSelN').textContent = AL.sel.size; $('alBulk').classList.toggle('hidden', !AL.sel.size); };
+  $('alRows').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { const id = Number(c.dataset.sel); c.checked ? AL.sel.add(id) : AL.sel.delete(id); sync(); });
+  if ($('alAll')) $('alAll').onchange = e => { rows.forEach(a => e.target.checked ? AL.sel.add(a.id) : AL.sel.delete(a.id)); renderAlarms(); };
+  $('alRows').querySelectorAll('[data-one]').forEach(b => b.onclick = () => { const a = AL.rows.find(x => x.id === Number(b.dataset.one)); setAlerts([a.id], a.status === 'open' ? 'closed' : 'open'); });
+  $('alRows').querySelectorAll('[data-graph]').forEach(b => b.onclick = () => graphAt(AL.rows.find(x => x.id === Number(b.dataset.graph))));
+  sync();
+}
+async function setAlerts(ids, status){
+  try {
+    const r = await api('alert_set', { ids, status, note: $('alNote').value });
+    $('alNote').value = ''; $('alSummary').textContent = `${r.changed} ${status === 'closed' ? 'closed' : 'reopened'}.`;
+    await loadAlarms();
+  } catch(e){ $('alSummary').textContent = e.message; }
+}
+async function graphAt(a){
+  const s = new Date(a.start_ts).getTime(), e = alEnd(a);
+  const from = new Date(s - 3600e3), to = new Date(Math.min(Math.max(e + 3600e3, s + 2 * 3600e3), Date.now() + 60e3, s + 31 * 86400e3 - 3600e3));
+  await openMachine(a.imei);
+  $('fromIn').value = toLocalInput(from); $('toIn').value = toLocalInput(to); $('customBtn').click();
+}
+document.querySelectorAll('.arng').forEach(b => b.onclick = () => { alRange(Number(b.dataset.d)); loadAlarms(); });
+$('alShow').onclick = () => { document.querySelectorAll('.arng').forEach(b => b.classList.remove('on')); loadAlarms(); };
+$('alStatus').onchange = loadAlarms; $('alKind').onchange = loadAlarms; $('alSearch').oninput = renderAlarms;
+$('alClose').onclick = () => setAlerts([...AL.sel], 'closed');
+$('alReopen').onclick = () => setAlerts([...AL.sel], 'open');
+
+// ---- Manage (admin / service): every machine, its modem, product and firmware, and what needs doing ----
+let MG = { rows: [] };
+async function loadManage(fresh){
+  $('mgSummary').textContent = 'Loading…';
+  try {
+    const [m, st, fl] = await Promise.all([fresh || !MADM ? api('machines_admin') : Promise.resolve(MADM), api('fw_status'), api('fw_list', {})]);
+    MADM = m; MADM_AT = Date.now();
+    const fw = {}; st.rows.forEach(r => fw[r.imei] = r);
+    const newest = {}; fl.rows.filter(f => f.status === 'ready').forEach(f => { const k = f.line + '|' + f.board; newest[k] = Math.max(newest[k] || 0, f.build); });
+    const live = MADM.links.filter(l => !l.to_ts), li = new Set(live.map(l => l.imei));
+    const dev = imei => MADM.devices.find(d => d.imei === imei) || {};
+    const rows = MADM.machines.map(mc => {
+      const imei = (live.find(l => l.serial_no === mc.serial_no) || {}).imei || null, f = imei ? fw[imei] || {} : {};
+      const line = mc.fw_line, nm = newest[(line || '') + '|main'], nu = newest[(line || '') + '|ui'];
+      const needs = [];
+      if (!imei) needs.push('no modem linked');
+      if (!line) needs.push('product not set');
+      if (nm && f.fw_num && f.fw_num < nm) needs.push('main update ' + nm);
+      if (nu && f.ui_fw != null && Number(f.ui_fw) < nu) needs.push('UI update ' + nu);
+      return { serial: mc.serial_no, label: mc.label, imei, line, fw: f.fw, fw_num: f.fw_num, ui: f.ui_fw, nm, nu, seen: imei ? dev(imei).last_seen : null, upd: f.fw_cmd_id ? f : null, needs, m: mc };
+    });
+    MADM.devices.filter(d => !li.has(d.imei)).forEach(d => { const f = fw[d.imei] || {};
+      rows.push({ serial: null, label: d.label, imei: d.imei, line: null, fw: f.fw, fw_num: f.fw_num, ui: f.ui_fw, seen: d.last_seen, needs: ['modem not linked to a machine'] }); });
+    MG.rows = rows;
+  } catch(e){ $('mgRows').innerHTML = `<tr><td colspan="9" class="err">${esc(e.message)}</td></tr>`; $('mgSummary').textContent = ''; return; }
+  renderManage();
+}
+function mgKey(r, k){
+  return { machine: r.serial || '~' + r.imei, name: r.label, imei: r.imei, product: r.line, main: r.fw_num, ui: r.ui == null ? null : Number(r.ui),
+           last: r.seen ? new Date(r.seen).getTime() : null, needs: r.needs.length }[k];
+}
+function renderManage(){
+  const q = $('mgSearch').value, only = $('mgNeeds').checked;
+  const rows = sortRows(MG.rows.filter(r => (!only || r.needs.length) && findText(q, r.serial, r.label, r.imei, r.line)), 'manage', mgKey);
+  const cols = [['Machine','machine'], ['Name','name'], ['Modem (IMEI)','imei'], ['Product','product'], ['Main board','main'], ['UI board','ui'], ['Newest file', null], ['Last message','last'], ['Needs','needs'], ['', null]];
+  $('mgHead').innerHTML = headHtml('manage', cols); wireHead($('mgHead'), 'manage', renderManage);
+  const n = MG.rows.filter(r => r.needs.length).length;
+  $('mgSummary').textContent = `${MG.rows.length} rows · ${n} need something` + (q || only ? ` · ${rows.length} shown` : '');
+  $('mgBadge').textContent = n; $('mgBadge').classList.toggle('hidden', !n);
+  $('mgRows').innerHTML = rows.length ? rows.map((r, i) => `<tr class="click" data-i="${MG.rows.indexOf(r)}">
+    <td>${r.serial ? `<b>${esc(r.serial)}</b>` : '<span class="amber">no machine</span>'}</td><td>${esc(r.label || '')}</td>
+    <td class="mute" style="font-size:12px">${r.imei ? esc(r.imei) : '–'}</td><td>${r.line ? esc(r.line) : (r.serial ? '<span class="amber">not set</span>' : '–')}</td>
+    <td${r.needs.some(x => x.startsWith('main')) ? ' class="amber"' : ''}>${r.fw ? esc(r.fw) + ' <span class="mute">(' + (r.fw_num ?? '?') + ')</span>' : '–'}</td>
+    <td${r.needs.some(x => x.startsWith('UI')) ? ' class="amber"' : ''}>${r.ui ?? '–'}</td>
+    <td>${r.nm ? 'main ' + r.nm : ''}${r.nu ? (r.nm ? ' · ' : '') + 'UI ' + r.nu : ''}${!r.nm && !r.nu ? '<span class="mute">–</span>' : ''}</td>
+    <td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td>
+    <td style="white-space:normal">${r.needs.map(x => `<span class="chip">${esc(x)}</span>`).join('') || '<span class="chip ok">OK</span>'}</td>
+    <td>${!r.serial ? `<button class="tg" data-new="${esc(r.imei)}">Create machine</button>` : ''}</td></tr>`).join('')
+    : `<tr><td colspan="10" class="mute">${only ? 'Nothing needs doing.' : 'No machines.'}</td></tr>`;
+  $('mgRows').querySelectorAll('tr.click').forEach(tr => tr.onclick = e => {
+    if (e.target.closest('button')) return;
+    const r = MG.rows[Number(tr.dataset.i)];
+    if (r.imei) openMachine(r.imei, 'setup'); else editorInList(r.m, null);
+  });
+  $('mgRows').querySelectorAll('[data-new]').forEach(b => b.onclick = () => editorInList(null, b.dataset.new));
+}
+$('mgSearch').oninput = renderManage; $('mgNeeds').onchange = renderManage; $('mgRefresh').onclick = () => loadManage(true);
+
 
 // ---- Machine detail ----
 async function openMachine(imei, sub){
@@ -2552,8 +2820,8 @@ function lockSections(){
 function pfPreview(){
   const who = $('pfName').value.trim() || $('pfEmail').value.trim() || 'This person';
   if (!$('pfActive').checked){ $('pfPreview').innerHTML = `<b>${esc(who)}</b> is blocked and sees nothing.`; return; }
-  const ms = [...$('pfMachines').querySelectorAll('input:checked')].map(i => i.dataset.name);
-  const machines = $('pfAll').checked ? 'all machines' : ms.length ? ms.join(', ') : 'no machines';
+  const ms = [...PF_SEL.values()].map(o => o.name);
+  const machines = $('pfAll').checked ? 'all machines' : ms.length ? (ms.length > 5 ? ms.slice(0, 5).join(', ') + ` and ${ms.length - 5} more` : ms.join(', ')) : 'no machines';
   const secs = [...$('pfSections').querySelectorAll('input:checked')].map(i => i.value).filter(s => s !== 'control');
   const ctl = $('pfSections').querySelector('input[value=control]')?.checked;
   const extra = { service: ' Can use Setup and the Firmware tab.', admin: ' Can use Setup, Firmware and this People page.' }[PF_ROLE] || '';
@@ -2568,29 +2836,55 @@ function editPerson(p, keepOpen){
   $('pfAll').checked = !!p?.all_machines;
   $('pfActive').checked = p ? p.active : true;
   const linked = new Set((accessCache?.links || []).map(l => l.imei));
-  const free = (accessCache?.devices || []).filter(d => !linked.has(d.imei));
-  $('pfMachines').innerHTML = (accessCache?.machines || []).map(m => { const nm = m.serial_no + (m.label ? ' · ' + m.label : '');
-      return `<label><input type="checkbox" data-kind="s" value="${esc(m.serial_no)}" data-name="${esc(nm)}" ${p?.serials?.includes(m.serial_no) ? 'checked' : ''}> ${esc(nm)}</label>`; }).join('') +
-    free.map(d => `<label title="Modem not linked to a machine yet"><input type="checkbox" data-kind="i" value="${esc(d.imei)}" data-name="modem …${esc(d.imei.slice(-4))}" ${p?.imeis?.includes(d.imei) ? 'checked' : ''}> <span class="mute">modem ${esc(d.imei)} (no machine)</span></label>`).join('')
-    || '<span class="mute">No machines yet.</span>';
+  const imeiOf = sn => ((accessCache?.links || []).find(l => l.serial_no === sn) || {}).imei || '';
+  PF_OPTS = [...(accessCache?.machines || []).map(m => ({ v: m.serial_no, kind: 's', name: m.serial_no + (m.label ? ' · ' + m.label : ''), find: [m.serial_no, m.label, imeiOf(m.serial_no), m.fw_line].join(' ') })),
+             ...(accessCache?.devices || []).filter(d => !linked.has(d.imei)).map(d => ({ v: d.imei, kind: 'i', name: 'modem ' + d.imei + ' (no machine)', find: d.imei }))];
+  PF_SEL = new Map(PF_OPTS.filter(o => o.kind === 's' ? p?.serials?.includes(o.v) : p?.imeis?.includes(o.v)).map(o => [o.v, o]));
+  $('pfMSearch').value = ''; $('pfMachines').classList.add('hidden');
   $('pfSections').innerHTML = SECTIONS.map(([k,l]) => `<label><input type="checkbox" value="${k}"> ${l}</label>`).join('');
   const role = p ? roleOfP(p) : 'customer';
   if (p) $('pfSections').querySelectorAll('input').forEach(i => i.checked = (p.sections || []).includes(i.value));
   setRole(role, !p);
   $('pfDelete').classList.toggle('hidden', !p);
   if (!keepOpen){ $('pfMsg').className = 'err'; $('pfMsg').textContent = ''; }
-  toggleMachineBoxes();
+  setScope(!!p?.all_machines);
   $('personForm').querySelectorAll('input').forEach(i => { if (!i.dataset.pv){ i.dataset.pv = 1; i.addEventListener('input', pfPreview); i.addEventListener('change', pfPreview); } });
   if (!keepOpen && window.innerWidth < 1000) $('personForm').scrollIntoView({ behavior:'smooth' });
 }
-function toggleMachineBoxes(){ $('pfMachines').querySelectorAll('input').forEach(i => i.disabled = $('pfAll').checked); pfPreview(); }
-$('pfAll').onchange = toggleMachineBoxes;
+// B044: machine picker that works with hundreds of machines
+let PF_SEL = new Map(), PF_OPTS = [];
+function setScope(all){
+  $('pfAll').checked = all;
+  $('pfScope').querySelectorAll('button').forEach(b => b.classList.toggle('sel', (b.dataset.s === 'all') === all));
+  $('pfPick').classList.toggle('hidden', all);
+  drawPick();
+}
+$('pfScope').querySelectorAll('button').forEach(b => b.onclick = () => setScope(b.dataset.s === 'all'));
+function drawPick(){
+  $('pfChips').innerHTML = [...PF_SEL.entries()].map(([v, o]) => `<span class="mchip">${esc(o.name)}<button data-x="${esc(v)}" title="Remove">×</button></span>`).join('')
+    || '<span class="mute" style="font-size:12px">No machines picked yet.</span>';
+  $('pfChips').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { PF_SEL.delete(b.dataset.x); drawPick(); if (!$('pfMachines').classList.contains('hidden')) drawMList(); });
+  pfPreview();
+}
+const pfMatches = () => PF_OPTS.filter(o => findText($('pfMSearch').value, o.find, o.name));
+function drawMList(){
+  const opts = pfMatches(), shown = opts.slice(0, 80), q = $('pfMSearch').value.trim();
+  $('pfMachines').innerHTML = (q && opts.length > 1 ? `<button class="mall" id="pfAddAll">Tick all ${opts.length} that match "${esc(q)}"</button>` : '') +
+    (shown.map(o => `<label class="mopt"><input type="checkbox" value="${esc(o.v)}" ${PF_SEL.has(o.v) ? 'checked' : ''}> ${esc(o.name)}</label>`).join('') || '<div class="mute" style="padding:6px">No machine matches.</div>') +
+    (opts.length > shown.length ? `<div class="mute" style="padding:6px;font-size:12px">${opts.length - shown.length} more: type more letters to narrow.</div>` : '');
+  $('pfMachines').querySelectorAll('input').forEach(i => i.onchange = () => { const o = PF_OPTS.find(x => x.v === i.value); i.checked ? PF_SEL.set(o.v, o) : PF_SEL.delete(o.v); drawPick(); });
+  if ($('pfAddAll')) $('pfAddAll').onclick = e => { e.preventDefault(); opts.forEach(o => PF_SEL.set(o.v, o)); drawPick(); drawMList(); };
+}
+$('pfMSearch').onfocus = () => { drawMList(); $('pfMachines').classList.remove('hidden'); };
+$('pfMSearch').oninput = () => { drawMList(); $('pfMachines').classList.remove('hidden'); };
+$('pfMSearch').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); const o = pfMatches()[0]; if (o){ PF_SEL.set(o.v, o); $('pfMSearch').value = ''; drawPick(); drawMList(); } } if (e.key === 'Escape') $('pfMachines').classList.add('hidden'); };
+document.addEventListener('click', e => { if (!e.target.closest('#pfPick')) $('pfMachines').classList.add('hidden'); });
 $('pfRole').querySelectorAll('button').forEach(b => b.onclick = () => setRole(b.dataset.r, true));
 $('pfDefaults').onclick = e => { e.preventDefault(); setRole(PF_ROLE, true); };
 $('pfClose').onclick = () => { editing = null; $('personForm').classList.add('hidden'); };
 $('newPersonBtn').onclick = () => editPerson(null);
 $('pfSave').onclick = async () => {
-  const ticked = kind => [...$('pfMachines').querySelectorAll(`input[data-kind=${kind}]:checked`)].map(i => i.value);
+  const ticked = kind => [...PF_SEL.values()].filter(o => o.kind === kind).map(o => o.v);
   const person = {
     email: $('pfEmail').value.trim().toLowerCase(), name: $('pfName').value.trim(), password: $('pfPass').value,
     is_new: !editing, all_machines: $('pfAll').checked, role: PF_ROLE,
@@ -2619,27 +2913,10 @@ let MADM = null, MEDIT = null, MADM_AT = 0;
 async function loadMachinesAdmin(){
   try { MADM = await api('machines_admin'); MADM_AT = Date.now(); } catch(e){ $('mMsg').textContent = e.message; return; }
   editMachine(MEDIT ? MADM.machines.find(m => m.serial_no === MEDIT) : null);
-  if (!$('listView').classList.contains('hidden')) loadUnlinked();
-}
-// B043: on the machine list (admin / service): modems with no machine, machines with no modem
-async function loadUnlinked(){
-  const box = $('unlinkedBox');
-  if (!canSvc()){ box.classList.add('hidden'); return; }
-  try { if (!MADM || Date.now() - MADM_AT > 60e3){ MADM = await api('machines_admin'); MADM_AT = Date.now(); } } catch(e){ return; }
-  const live = MADM.links.filter(l => !l.to_ts), li = new Set(live.map(l => l.imei)), ls = new Set(live.map(l => l.serial_no));
-  const freeI = MADM.devices.filter(d => !li.has(d.imei)), freeS = MADM.machines.filter(m => !ls.has(m.serial_no));
-  if (!freeI.length && !freeS.length){ box.classList.add('hidden'); return; }
-  box.classList.remove('hidden');
-  box.innerHTML = '<h2>Needs setting up</h2>' +
-    freeI.map(d => `<div class="row" style="margin:4px 0"><span>Modem <b>${esc(d.imei)}</b> · last message ${agoText(d.last_seen)} · not linked to a machine</span><span class="flex1"></span>
-      <button data-open="${esc(d.imei)}">Open</button><button class="primary" data-new="${esc(d.imei)}">Create machine for it</button></div>`).join('') +
-    freeS.map(m => `<div class="row" style="margin:4px 0"><span>Machine <b>${esc(m.serial_no)}</b>${m.label ? ' · ' + esc(m.label) : ''} · no modem linked</span><span class="flex1"></span>
-      <button data-edit="${esc(m.serial_no)}">Edit</button></div>`).join('');
-  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openMachine(b.dataset.open));
-  box.querySelectorAll('[data-new]').forEach(b => b.onclick = () => editorInList(null, b.dataset.new));
-  box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editorInList(MADM.machines.find(m => m.serial_no === b.dataset.edit), null));
+  if (LIST_VIEW === 'manage' && !$('listView').classList.contains('hidden')) loadManage(false);
 }
 function editorInList(m, imei){
+  if (LIST_VIEW !== 'manage' || $('listView').classList.contains('hidden')) showList('manage');
   $('mSlotList').appendChild($('mForm')); $('mSlotList').classList.remove('hidden');
   $('mForm').classList.remove('hidden'); $('mClose').classList.remove('hidden');
   SETUP_IMEI = imei || null; MEDIT = null;
