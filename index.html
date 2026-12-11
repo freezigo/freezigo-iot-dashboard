@@ -647,7 +647,7 @@
     </div>
   </section>
 
-  <p class="mute" style="text-align:center;font-size:12px">Build B046 · Freezigo IoT Dashboard</p>
+  <p class="mute" style="text-align:center;font-size:12px">Build B047 · Freezigo IoT Dashboard</p>
 </main>
 
 <script>
@@ -973,7 +973,7 @@ async function loadFwCard(imei){
     let h = `<table class="kv"><tr><td>Product</td><td>${st.fw_line ? `<b>${esc(st.fw_line)}</b>` : '<span class="mute">not set</span>'}</td></tr><tr><td>Running</td><td><b>${esc(st.fw)}</b> (build ${st.fw_num ?? '?'}) <span class="tag ${badge[0]}">${badge[1]}</span></td></tr>`;
     const uiNone = String(st.ui_id || '').toLowerCase() === 'none', protoBad = st.ui_proto != null && st.main_proto != null && st.ui_proto !== st.main_proto;
     h += `<tr><td>UI board</td><td>${uiNone ? '<b class="err">not connected</b> <span class="mute" style="font-size:12px">(main board got no answer over DB9: check the cable)</span>'
-      : (st.ui_fw != null ? 'build <b>' + esc(st.ui_fw) + '</b>' : '<span class="mute">not reported</span>') + (st.ui_id ? ` <span class="mute" style="font-size:12px">· chip ${esc(shortId(String(st.ui_id).toUpperCase()))}</span>` : '')}</td></tr>`;
+      : (st.ui_fw != null ? 'build <b>' + esc(st.ui_fw) + '</b>' : '<span class="mute">not reported</span>') + (String(st.ui_id || '').toLowerCase() === 'old' ? ' <span class="amber" style="font-size:12px">· old UI firmware: no chip ID yet, update the UI board</span>' : st.ui_id ? ` <span class="mute" style="font-size:12px">· chip ${esc(shortId(String(st.ui_id).toUpperCase()))}</span>` : '')}</td></tr>`;
     if (st.ui_proto != null || st.main_proto != null) h += `<tr><td>DB9 version</td><td>main ${st.main_proto ?? '?'} · UI ${st.ui_proto ?? '?'} ${protoBad ? '<span class="tag bad">different: update the board that is behind</span>' : '<span class="tag ok">match</span>'}</td></tr>`;
     h += `<tr><td>Last boot</td><td>${fmtTs(st.boot_at)} <span class="mute" style="font-size:12px">(main board version comes from the boot message: a main update restarts the unit. A UI board update does not restart; its build comes with each reply)</span></td></tr>`;
     let busy = false;
@@ -1471,6 +1471,7 @@ function buildManageRows(){
       if (nm && f.fw_num && f.fw_num < nm) needs.push('main update ' + nm);
       if (nu && f.ui_fw != null && Number(f.ui_fw) < nu) needs.push('UI update ' + nu);
       if (f.ui_id && String(f.ui_id).toLowerCase() === 'none') needs.push('UI board not connected');
+      if (f.ui_id && String(f.ui_id).toLowerCase() === 'old') needs.push('UI firmware too old for chip ID');
       if (f.ui_proto != null && f.main_proto != null && f.ui_proto !== f.main_proto) needs.push(`DB9 version main ${f.main_proto} ≠ UI ${f.ui_proto}`);
       return { t: 'm', id: mc.serial_no, active: mc.active !== false, name: mc.label, line, ctl, fit, imei, f, nm, nu, seen: imei ? dev(imei).last_seen : null, needs, m: mc };
     });
