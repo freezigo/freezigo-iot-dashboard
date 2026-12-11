@@ -105,21 +105,10 @@
   .hoverbox .h{font-weight:600;margin-bottom:4px}
   .hoverbox.pinned{pointer-events:auto;user-select:text;box-shadow:0 6px 20px rgba(0,0,0,.25)}
   .hoverbox .on{color:#ff8a8a;font-weight:600}
-  .ctl{position:fixed;top:0;right:0;bottom:0;width:380px;background:var(--card);border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(0,0,0,.08);z-index:20;display:flex;flex-direction:column;font-size:13px}
-  body.ctl-open main{margin-right:380px}
-  @media (max-width:1100px){ body.ctl-open main{margin-right:0} }
-  .ctl.full{width:100%;left:0}
   .seg2{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
   .seg2 button{flex:1;border:none;border-radius:0;padding:7px 4px;font-size:12px}
   .seg2 button.sel{background:var(--acc);color:#fff;font-weight:600}
-  #ctl.m-check .linesec{display:none}
-  #ctl .lineonly{display:none !important}
   .pgwrap{position:relative;height:300px}
-  .ctl.full .pgwrap{height:420px}
-  body.ctl-open.ctl-full main{display:none}
-  .ctl .ctlbody{display:block}
-  .ctl.full .ctlbody{display:grid;grid-template-columns:minmax(360px,460px) 1fr;gap:24px}
-  .ctl.full .ctlcol:last-child{border-left:1px solid var(--line);padding-left:20px}
   .namegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}
   .namegrid input{margin:0 !important;font-size:12px;padding:5px !important}
   .namegrid span{font-size:11px;color:var(--mute)}
@@ -144,8 +133,6 @@
   .ctlgrid button{padding:6px 4px;font-size:12px}
   .ctlgrid button.cur{outline:2px solid var(--acc)}
   .ctlgrid button.on{background:var(--sel-bg);border-color:var(--on);color:var(--sel-ink);font-weight:600}
-  .ctl .note{font-size:11px;color:var(--mute);margin-top:6px;line-height:1.4}
-  .ctl .checks label{font-size:12px;margin-right:10px}
   .tri{display:flex;align-items:center;gap:6px;margin:3px 0}
   .tri b{width:34px;font-size:12px}
   .tri .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
@@ -165,10 +152,44 @@
   .ctlmsg.grey{background:var(--soft);color:var(--mute)}
   .live td{padding:2px 6px 2px 0;border:none;font-size:12px;white-space:normal}
   .live td:first-child{color:var(--mute);width:110px}
-  .ctlhist{max-height:220px;overflow-y:auto;font-size:11px}
+  .ctlhist{max-height:380px;overflow-y:auto;font-size:12px}
   .ctlhist div{padding:4px 0;border-bottom:1px solid #f0f2f5}
   .tabs button{border:none;background:none;padding:6px 10px;border-bottom:2px solid transparent;border-radius:0}
   .tabs button.on{color:var(--ink);background:none;border-bottom-color:var(--acc);font-weight:600}
+  /* ===== B043 ===== */
+  .subtabs{display:flex;gap:4px;margin-top:12px;border-bottom:1px solid var(--line)}
+  .subtabs button{border:none;background:none;border-bottom:2px solid transparent;border-radius:0;padding:7px 16px;color:var(--mute);font-weight:500}
+  .subtabs button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+  .ctlstrip{position:sticky;top:0;z-index:4;padding:10px 16px}
+  @media (max-width:1000px){.ctlstrip{position:static}}
+  .strip{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;align-items:center}
+  .strip .k{color:var(--mute);margin-right:5px}
+  .strip .tg{margin-left:4px}
+  .ctl2{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+  @media (max-width:1000px){.ctl2{grid-template-columns:1fr}}
+  #actTabs{margin-bottom:12px}
+  .ctlgrid button.pick{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+  .ovrbox{margin-top:10px;border:1px dashed var(--line);border-radius:var(--radius-sm);padding:8px 10px}
+  .ovrbox[open]{border-style:solid;border-color:#c9d6f2;background:#f8faff}
+  .ovrbox summary{cursor:pointer;font-size:13px;font-weight:600}
+  .ovrbox.solo summary{pointer-events:none;list-style:none}
+  .ovrbox.solo summary::-webkit-details-marker{display:none}
+  .risk{margin-top:10px;padding:10px;border:1px solid #f3b4b4;background:#fff1f1;color:#8a1c1c;border-radius:var(--radius-sm);font-size:13px}
+  .risk label{display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:600}
+  .peoplewrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);gap:16px;align-items:start}
+  @media (max-width:1000px){.peoplewrap{grid-template-columns:1fr}}
+  .preview{margin:10px 0;padding:10px;background:var(--soft);border-radius:var(--radius-sm);font-size:13px;line-height:1.5}
+  .card.info{border-color:#f5d48a;background:#fffaf0}
+  .amber{color:#b45309;font-weight:600}
+  .act{padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:12px}
+  .act .st{display:inline-block;min-width:58px;font-weight:600}
+  .act details{display:inline-block;margin-left:6px}
+  .act summary{cursor:pointer;color:var(--mute);font-size:11px}
+  #ctl .note,#subSetup .note,#firmwareView .note,#personForm .pnote{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.4}
+  #ctl .checks label{font-size:12px;margin-right:10px}
+  .fwkv td:first-child{width:110px}
+  .fwkv input[type=text]{margin:0}
+  #pfRole{margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -177,7 +198,8 @@
   <h1>Freezigo IoT</h1>
   <div class="tabs hidden" id="tabs">
     <button id="tabMachines" class="on">Machines</button>
-    <button id="tabAccess" class="hidden">Access (admin)</button>
+    <button id="tabFirmware" class="hidden">Firmware</button>
+    <button id="tabAccess" class="hidden">People</button>
   </div>
   <span id="crumb" class="mute"></span>
   <span class="flex1"></span>
@@ -200,160 +222,6 @@
   <div id="loginErr" class="err"></div>
 </div>
 
-<aside id="ctl" class="ctl hidden">
-  <div class="ctlhead"><b>Control</b> <span id="ctlImei" class="mute"></span><span class="flex1"></span><button id="ctlFull" title="Full screen with prediction">⛶ Full screen</button><button id="ctlClose" title="Close">✕</button></div>
-  <div class="ctlbody">
-   <div class="ctlcol">
-    <div class="ctlsec">
-      <h3>How to send</h3>
-      <div class="seg2"><button id="tmCheck" class="sel">Check (send now)</button><button id="tmLine">Multiple commands (line)</button></div>
-      <div class="note" id="tmNote"></div>
-    </div>
-    <div class="ctlsec" id="ctlLive"></div>
-    <div id="ctlMsg" class="ctlmsg"></div>
-
-    <div class="ctlsec">
-      <h3>Run for</h3>
-      <div class="row">
-        <select id="ctlFor">
-          <option value="60">1 min</option><option value="300" selected>5 min</option><option value="900">15 min</option>
-          <option value="1800">30 min</option><option value="3600">1 h</option><option value="7200">2 h</option>
-          <option value="14400">4 h</option><option value="28800">8 h</option><option value="86400">24 h</option>
-        </select>
-        <span class="mute">then</span>
-        <select id="ctlThen"><option value="standby" selected>Standby</option><option value="auto">Auto</option></select>
-      </div>
-      <div class="note">Used by Mode, Relays and Overrides. Example: D-cooling, 5 min, then Standby = machine does D-cooling for 5 min, then stops and waits.</div>
-    </div>
-
-    <div class="ctlsec">
-      <h3>Mode</h3>
-      <div class="ctlgrid" id="ctlModes"></div>
-      <div class="note">Click = send now. <b>+</b> = add to the command line instead.</div>
-    </div>
-
-    <div class="ctlsec">
-      <h3>Manual relays <span class="mute">(machine goes to Manual)</span></h3>
-      <div class="ctlgrid" id="ctlRelays"></div>
-      <div class="row" style="margin-top:6px"><button class="primary" id="ctlRelaySend">Send relays</button><button id="ctlRelayLine">+ Line</button><button id="ctlRelayOff">All off</button></div>
-      <div class="note">Click a relay to switch it on (red) or off. Nothing is sent until you press "Send relays". R1 waits the TM1 delay before it starts.</div>
-    </div>
-
-    <div class="ctlsec">
-      <h3>Overrides</h3>
-      <div id="ctlOvrDi"></div>
-      <div id="ctlOvrT" style="margin-top:6px"></div>
-      <div class="checks" style="margin-top:6px">
-        <label><input type="checkbox" id="ovHitemp"> Ignore high temp</label>
-        <label><input type="checkbox" id="ovLowbat"> Ignore low battery</label>
-        <label><input type="checkbox" id="ovSensor"> Ignore sensor fail</label>
-      </div>
-      <div class="row" style="margin-top:6px"><button class="primary" id="ctlOvrSend">Send overrides</button><button id="ctlOvrLine">+ Line</button><button id="ctlOvrClear">Clear all overrides</button></div>
-      <div class="note">Real = machine uses the real input. Off / On = forced. Forcing DI3, DI5 or ignoring a protection switches off machine safety: you will be asked to confirm.</div>
-    </div>
-
-    <div class="ctlsec">
-      <h3>Setpoints <span class="mute">(saved in machine, no timer)</span></h3>
-      <div id="ctlSp"></div>
-      <div class="row" style="margin-top:6px"><button class="primary" id="ctlSpSend">Send changed values</button><button id="ctlSpLine">+ Line</button><button id="ctlSpReset">Undo my changes</button></div>
-      <div class="note">Only boxes you change are sent (they turn yellow). Long changes go as 2 or more commands, one after another.</div>
-      <h3 style="margin-top:12px">Data interval</h3>
-      <div class="row"><input id="ctlInt" type="number" min="30" max="300" step="1" style="width:80px"> <span class="mute">s (30 to 300)</span> <button class="primary" id="ctlIntSend">Send</button></div>
-    </div>
-
-    <div class="ctlsec">
-      <h3>Send as a group <span class="mute">(uses the choices above)</span></h3>
-      <div class="row" style="margin-bottom:6px">
-        <button class="primary" id="grpRelay">Relays + DI + T</button><button id="grpRelayLine">+ Line</button>
-      </div>
-      <div class="row">
-        <select id="grpMode"></select>
-        <button class="primary" id="grpMode1">Mode + DI + T</button><button id="grpModeLine">+ Line</button>
-      </div>
-      <div class="note">Sends the overrides first, then the relays or the mode, one after the other, with one click. Example: DI5 = On, T3 = Off, mode D-cooling, 5 min, then Standby.</div>
-    </div>
-
-   </div>
-   <div class="ctlcol">
-    <div class="ctlsec">
-      <div class="row" style="margin-bottom:6px"><h3 style="margin:0">Graph: past and planned</h3><span class="flex1"></span>
-        <select id="pgBack"><option value="3600">last 1 h</option><option value="7200" selected>last 2 h</option><option value="21600">last 6 h</option><option value="86400">last 24 h</option></select></div>
-      <div class="pgwrap"><canvas id="cPanel"></canvas></div>
-      <div class="note">Left of the dashed "now" line = real data (temperatures, relays, inputs). Right = predicted from the firmware logic: <b style="color:#d64545">red</b> = relay on, grey = off, <span style="background:repeating-linear-gradient(45deg,#cfd5df 0 3px,#fff 3px 6px);padding:0 6px">striped</span> = cannot be decided now (temperature inside its band, or sensor-fail cycling).</div>
-    </div>
-    <div class="ctlsec"><div id="ctlProg"><span class="mute" style="font-size:12px">No programs yet.</span></div></div>
-    <div class="ctlsec linesec">
-      <h3>Command line <span class="mute">(runs one after the other on the server; the browser can be closed)</span></h3>
-      <div id="ctlLine"></div>
-      <div class="row" style="margin-top:6px">
-        <span class="mute">At the end:</span>
-        <select id="ctlEnd"><option value="standby" selected>Standby</option><option value="auto">Auto</option></select>
-        <span class="flex1"></span>
-        <button id="ctlLineClear">Clear</button>
-        <button class="primary" id="ctlLineRun">Run line</button>
-      </div>
-      <div class="note">Add steps with the "+ Line" buttons. For each step choose when the next step starts: "right away" (after the machine confirms) or "after 30 min" etc. Example: Charging → after 30 min → D-cooling → after 1 h → end: Standby.</div>
-    </div>
-    <div class="ctlsec">
-      <h3>What will happen</h3>
-      <div id="ctlPred" class="pred"></div>
-    </div>
-    <div class="ctlsec" id="ctlSnSec">
-      <h3>Serial number <span class="mute" style="font-weight:400">(admin, firmware P2C9 or newer)</span></h3>
-      <div id="ctlSnState" style="font-size:12px"></div>
-      <div class="row" style="margin-top:6px"><input id="ctlSnIn" placeholder="FZ-RF-0012" style="width:150px;text-transform:uppercase"><button class="primary" id="ctlSnWrite">Write to controller</button></div>
-      <div id="ctlSnMsg" style="font-size:12px;margin-top:4px"></div>
-      <div class="note">1 to 20 capital letters, digits or - / _. The controller saves it and sends it at every boot; the dashboard then links this IMEI to that serial by itself. Example: FZ-RF-0012.</div>
-    </div>
-    <div class="ctlsec" id="ctlFwSec">
-      <h3>Firmware <span class="mute" style="font-weight:400">(admin / service)</span></h3>
-      <div class="row" style="margin-bottom:6px"><span>Product:</span><select id="fwLineSel"></select><button id="fwLineSave">Save</button><span id="fwLineMsg" style="font-size:12px"></span></div>
-      <details id="fwLineNew" style="margin-bottom:8px"><summary style="font-size:12px">+ Add a product</summary>
-        <div class="row" style="margin-top:4px"><input id="fwLineCode" placeholder="Code, e.g. BMC" style="width:110px;text-transform:uppercase"><input id="fwLineName" placeholder="Name, e.g. Milk cooler" style="flex:1"><button id="fwLineAdd">Add</button></div>
-        <div class="note">Code: 1 to 12 capital letters, digits or -. A machine only gets firmware files of its own product.</div>
-      </details>
-      <div id="ctlFwStatus" style="font-size:13px"></div>
-      <div id="fwProg" class="hidden" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);font-size:13px"></div>
-      <details style="margin-top:10px"><summary><b>Upload a new firmware file</b></summary>
-        <table class="kv">
-          <tr><td>Board</td><td><select id="fwBoard" disabled><option value="main">Main board</option><option value="ui">UI board (display)</option></select><span class="mute" style="font-size:12px">Set from the file: a UI board file has the FZUI mark.</span></td></tr>
-          <tr><td>File</td><td><input id="fwFile" type="file" accept=".elf,.hex,.bin"><div class="mute" style="font-size:12px">The CubeIDE file <code>Debug\RC_MAIN_FIRMWARE_V2.elf</code> (.hex and .bin also work).</div></td></tr>
-          <tr><td>Build number</td><td><input id="fwBuild" type="number" min="1" max="65535" style="width:90px"> <span class="mute" style="font-size:12px">= <code>FIRMWARE_VERSION_NUM</code> in main.h. Example: 229 for V2.0-P2C29. Filled from the file when found.</span></td></tr>
-          <tr><td>Notes</td><td><input id="fwNotes" style="width:100%;box-sizing:border-box" placeholder="What changed. Example: P2C29: UI update over RS485"></td></tr>
-        </table>
-        <div id="fwCheck" style="font-size:13px;margin:8px 0"></div>
-        <div class="row"><button class="primary" id="fwUpBtn" disabled>Upload</button><span id="fwUpMsg" style="font-size:13px"></span></div></details>
-      <details style="margin-top:8px"><summary><b>Firmware files</b></summary>
-        <div class="scroll"><table>
-          <thead><tr><th>Board</th><th>Build</th><th>Size</th><th>CRC</th><th>Uploaded</th><th>Notes</th><th>Status</th><th></th></tr></thead>
-          <tbody id="fwRows"></tbody>
-        </table></div>
-        <div class="note">A retired file can no longer be sent to a machine.</div>
-      </details>
-    </div>
-    <div class="ctlsec" id="ctlLogSec">
-      <h3>Event log from the controller <span class="mute" style="font-weight:400">(admin, firmware P2C16 or newer)</span></h3>
-      <div class="row">
-        <span class="mute">Size:</span>
-        <select id="ctlLogN"><option value="">Default</option><option value="4096">4 KB</option><option value="8192">8 KB</option><option value="16384">16 KB</option><option value="32768">32 KB</option></select>
-        <button class="primary" id="ctlLogGet">Get log</button>
-        <button id="ctlLogLast">Show last log</button>
-        <span class="flex1"></span>
-        <button id="ctlLogCopy" disabled>Copy</button>
-        <button id="ctlLogSave" disabled>Download .txt</button>
-      </div>
-      <div id="ctlLogMsg" style="font-size:12px;margin-top:4px"></div>
-      <pre id="ctlLogText" class="hidden" style="max-height:320px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px;font-size:11px;white-space:pre-wrap;margin:6px 0 0"></pre>
-      <div class="note">"Get log" sends {"c":"log"} to the machine. The machine must be online. It confirms (done), then sends the log in pieces; this box fills as they arrive (usually 1 to 5 minutes). Bigger size = more history but longer upload.</div>
-    </div>
-    <div class="ctlsec">
-      <h3>Command history</h3>
-      <div id="ctlHist" class="ctlhist"></div>
-    </div>
-   </div>
-  </div>
-</aside>
-
 <main id="app" class="hidden">
   <!-- ALERTS (B014): machines offline now, and reboots in the last 24 h -->
   <div id="alertBox" class="card alert hidden"></div>
@@ -364,30 +232,42 @@
         <h2 style="margin:0">Machines</h2><span class="flex1"></span>
         <span class="mute" id="listUpdated"></span>
         <button id="refreshBtn">Refresh</button>
+        <button id="mNew" class="primary hidden">+ Add machine</button>
       </div>
       <div class="scroll"><table><thead id="machineHead"></thead><tbody id="machineRows"></tbody></table></div>
     </div>
+    <!-- B043: modems with no machine, and machines with no modem (admin / service) -->
+    <div id="unlinkedBox" class="card info hidden"></div>
+    <div id="mSlotList" class="hidden"></div>
   </section>
 
-  <!-- MACHINE DETAIL -->
+  <!-- MACHINE PAGE (B043: Overview / Control / Setup) -->
   <section id="detailView" class="hidden">
     <div class="card">
       <div class="row">
         <button id="backBtn">← All machines</button>
         <strong id="dTitle"></strong>
         <span id="dStatus"></span>
-        <button id="ctlBtn" class="primary hidden" title="Send commands to this machine">Control ▸</button>
         <span class="flex1"></span>
-        <span class="mute">Range</span>
-        <button class="rng" data-h="6">6 h</button>
-        <button class="rng" data-h="24">24 h</button>
-        <button class="rng" data-h="168">7 days</button>
-        <input id="fromIn" type="datetime-local"> <span class="mute">to</span> <input id="toIn" type="datetime-local">
-        <button id="customBtn">Show</button>
+        <span class="rangeBox row">
+          <span class="mute">Range</span>
+          <button class="rng" data-h="6">6 h</button>
+          <button class="rng" data-h="24">24 h</button>
+          <button class="rng" data-h="168">7 days</button>
+          <input id="fromIn" type="datetime-local"> <span class="mute">to</span> <input id="toIn" type="datetime-local">
+          <button id="customBtn">Show</button>
+        </span>
       </div>
       <div class="mute" id="dInfo" style="margin-top:8px"></div>
+      <div class="subtabs" id="subTabs">
+        <button data-sub="overview" class="on">Overview</button>
+        <button data-sub="control" class="hidden">Control</button>
+        <button data-sub="setup" class="hidden">Setup</button>
+      </div>
     </div>
 
+    <!-- OVERVIEW -->
+    <div id="subOverview">
     <div class="card">
       <div class="row" style="margin-bottom:6px"><h2 style="margin:0">Graph</h2><span class="flex1"></span>
         <button class="tg" id="zoomBack" title="Go back one zoom step (or double-click the graph)">Zoom out</button>
@@ -418,88 +298,247 @@
         </table></div>
       </div>
     </div>
-  </section>
+    </div>
 
-  <!-- ACCESS (ADMIN) -->
-  <section id="accessView" class="hidden">
-    <div class="grid" id="peopleGrid">
-      <div class="card">
-        <div class="row" style="margin-bottom:10px"><h2 style="margin:0">People</h2><span class="flex1"></span><button id="newPersonBtn" class="primary">+ Add person</button></div>
-        <div class="scroll"><table>
-          <thead><tr><th>Email</th><th>Name</th><th>Machines</th><th>Sections</th><th>Role</th><th>Active</th></tr></thead>
-          <tbody id="peopleRows"></tbody>
-        </table></div>
+    <!-- CONTROL (B043): build an action, see what will happen, then send -->
+    <div id="ctl" class="hidden">
+      <div class="card ctlstrip">
+        <div id="ctlLive"></div>
+        <div id="ctlMsg" class="ctlmsg"></div>
       </div>
+      <div class="ctl2">
+        <div class="card">
+          <h2>1. Build an action</h2>
+          <div class="seg2" id="actTabs">
+            <button data-a="mode" class="sel">Mode</button><button data-a="relay">Relays</button><button data-a="ovr">Overrides</button><button data-a="sp">Setpoints</button><button data-a="int">Interval</button>
+          </div>
+          <div class="actp" id="actMode">
+            <div class="ctlgrid" id="ctlModes"></div>
+            <div class="note">Click a mode to pick it (blue). The outlined one is what the machine runs now. Nothing is sent until you press <b>Send now</b>.</div>
+          </div>
+          <div class="actp hidden" id="actRelay">
+            <div class="ctlgrid" id="ctlRelays"></div>
+            <div class="row" style="margin-top:6px"><button id="ctlRelayOff">All off</button></div>
+            <div class="note">Click a relay to switch it on (red) or off. The machine goes to Manual. R1 waits the TM1 delay before it starts.</div>
+          </div>
+          <div class="actp hidden" id="actOvrNote">
+            <div class="note" style="margin-top:0">Force inputs or temperature conditions on their own, with no mode change. Example: DI5 = On for 15 min, machine keeps its mode.</div>
+          </div>
+          <div class="actp hidden" id="actSp">
+            <div id="ctlSp"></div>
+            <div class="row" style="margin-top:6px"><button id="ctlSpReset">Undo my changes</button></div>
+            <div class="note">Saved in the machine, no timer. Only boxes you change are sent (they turn yellow). Long changes go as 2 or more commands, one after another.</div>
+          </div>
+          <div class="actp hidden" id="actInt">
+            <div class="row"><input id="ctlInt" type="number" min="30" max="300" step="1" style="width:80px"> <span class="mute">s (30 to 300)</span></div>
+            <div class="note">How often the machine sends data. Kept after a power cut. Example: 60 = one message a minute.</div>
+          </div>
 
-      <div class="card form" id="personForm">
-        <h2 id="pfTitle">Add person</h2>
-        <label>Email (this is the username)</label>
-        <input id="pfEmail" type="email" placeholder="e.g. prompt.ops@gmail.com">
-        <label>Name</label>
-        <input id="pfName" type="text" placeholder="e.g. Arshad (Prompt)">
-        <label>Password</label>
-        <input id="pfPass" type="password" placeholder="min 8 characters" autocomplete="new-password">
-        <div class="note">
-          Person with Google (Gmail or @freezigo.in): leave empty. They click "Continue with Google".<br>
-          Customer without Google: type a password, e.g. <b>Cool@2026</b>, and give it to them.<br>
-          Staff with an ERP login: leave empty. Their ERP password also works.<br>
-          To reset a customer's password: type the new one here and Save.
+          <div class="row" id="runForRow" style="margin-top:10px">
+            <span>Run for</span>
+            <select id="ctlFor">
+              <option value="60">1 min</option><option value="300" selected>5 min</option><option value="900">15 min</option>
+              <option value="1800">30 min</option><option value="3600">1 h</option><option value="7200">2 h</option>
+              <option value="14400">4 h</option><option value="28800">8 h</option><option value="86400">24 h</option>
+            </select>
+            <span class="mute">then</span>
+            <select id="ctlThen"><option value="standby" selected>Standby</option><option value="auto">Auto</option></select>
+          </div>
+
+          <details id="ovrBox" class="ovrbox">
+            <summary id="ovrSum">+ With overrides (optional)</summary>
+            <div id="ctlOvrDi"></div>
+            <div id="ctlOvrT" style="margin-top:6px"></div>
+            <div class="checks" style="margin-top:6px">
+              <label><input type="checkbox" id="ovHitemp"> Ignore high temp</label>
+              <label><input type="checkbox" id="ovLowbat"> Ignore low battery</label>
+              <label><input type="checkbox" id="ovSensor"> Ignore sensor fail</label>
+            </div>
+            <div class="row" style="margin-top:4px"><button id="ctlOvrReal">All back to Real</button></div>
+            <div class="note">Real = the machine uses the real input. Off / On = forced. When open, the overrides are sent first, then the mode or relays, with the same timer.</div>
+          </details>
+
+          <div class="row" style="margin-top:12px">
+            <button id="actAdd">Add to plan</button>
+            <button class="primary" id="actSend">Send now</button>
+            <span class="flex1"></span>
+            <button id="ctlOvrClear" title="Sends {&quot;c&quot;:&quot;ovr&quot;,&quot;clear&quot;:1} at once">Clear all overrides now</button>
+          </div>
+          <div class="note" id="actNote"></div>
         </div>
-        <label>Machines this person can see</label>
-        <div class="checks"><label><input type="checkbox" id="pfAll"> All machines (also new ones added later)</label></div>
-        <div class="checks" id="pfMachines"></div>
-        <label>Sections this person can see</label>
-        <div class="checks" id="pfSections"></div>
-        <label>Rights</label>
-        <div class="checks">
-          <label><input type="checkbox" id="pfAdmin"> Admin (can open this Access page)</label>
-          <label><input type="checkbox" id="pfService"> Service engineer (control panel, serial number, log, firmware, machine names; cannot add people)</label>
-          <label><input type="checkbox" id="pfActive" checked> Active (untick to block)</label>
+
+        <div class="card">
+          <h2>2. Plan and preview</h2>
+          <div id="ctlLine"></div>
+          <div class="row" style="margin-top:6px">
+            <span class="mute">At the end:</span>
+            <select id="ctlEnd"><option value="standby" selected>Standby</option><option value="auto">Auto</option></select>
+            <span class="flex1"></span>
+            <button id="ctlLineClear">Clear</button>
+            <button class="primary" id="ctlLineRun">Run plan</button>
+          </div>
+          <div class="note">Add steps with "Add to plan". For each step choose when the next one starts. The server runs the plan, so the browser can be closed. Example: Charging → after 30 min → D-cooling → after 1 h → end: Standby.</div>
+          <div id="riskBox" class="risk hidden"></div>
+          <div class="row" style="margin:12px 0 6px"><h3 style="margin:0">Past and planned</h3><span class="flex1"></span>
+            <select id="pgBack"><option value="3600">last 1 h</option><option value="7200" selected>last 2 h</option><option value="21600">last 6 h</option><option value="86400">last 24 h</option></select></div>
+          <div class="pgwrap"><canvas id="cPanel"></canvas></div>
+          <div class="note">Left of the dashed "now" line = real data. Right = predicted from the firmware logic: <b style="color:#d64545">red</b> = relay on, grey = off, <span style="background:repeating-linear-gradient(45deg,#cfd5df 0 3px,#fff 3px 6px);padding:0 6px">striped</span> = cannot be decided now (temperature inside its band, or sensor-fail cycling).</div>
+          <h3 style="margin:12px 0 6px">What will happen <span class="mute" id="predSrc" style="font-weight:400"></span></h3>
+          <div id="ctlPred" class="pred"></div>
+          <div id="ctlProg" style="margin-top:8px"></div>
         </div>
-        <div class="row"><button id="pfSave" class="primary">Save</button><button id="pfDelete" class="danger hidden">Remove access</button></div>
-        <div id="pfMsg" class="err"></div>
+      </div>
+      <div class="card">
+        <h2>3. Activity</h2>
+        <div id="ctlHist" class="ctlhist"></div>
       </div>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Machines (by serial number)</h2><span class="flex1"></span><button id="mNew" class="primary">+ Add machine</button></div>
-        <p class="mute" style="margin-top:0">The serial number stays with the machine. If the modem (IMEI) is changed, link the new IMEI: the history stays with the serial.</p>
-        <div class="scroll"><table>
-          <thead><tr><th>Serial no.</th><th>Name</th><th>IMEI now</th><th>Logic</th></tr></thead>
-          <tbody id="mRows"></tbody>
-        </table></div>
-        <div id="mFree" class="mute" style="margin-top:8px;font-size:12px"></div>
-      </div>
-      <div class="card form" id="mForm">
-        <h2 id="mTitle">Add machine</h2>
-        <label>Serial number</label><input id="mSerial" type="text" placeholder="e.g. FZ-RF-0012">
-        <label>Name</label><input id="mLabel" type="text" placeholder="e.g. Prompt van 1">
-        <label>Logic version (which firmware logic this machine runs)</label><input id="mLogic" type="text" placeholder="e.g. V2.0-P2C4">
-        <label>Relay names</label><div id="mRelays" class="namegrid"></div>
-        <label>Digital input names</label><div id="mDis" class="namegrid"></div>
-        <label>Temperature sensor names</label><div id="mTs" class="namegrid"></div>
-        <label>Notes</label><input id="mNotes" type="text" placeholder="e.g. Bada Dost i5 reefer, installed Nov 2026">
-        <div class="row"><button id="mSave" class="primary">Save machine</button></div>
-        <div id="mMsg" class="err"></div>
-        <div id="mLinkBox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
-          <label>Modem (IMEI) of this machine</label>
-          <div class="row"><select id="mImei" style="min-width:260px"></select><button id="mLink">Link</button><button id="mUnlink" class="danger">Unlink</button></div>
-          <div class="note" style="font-size:12px;color:var(--mute);margin-top:4px">Example: modem of FZ-RF-0012 was replaced → pick the new IMEI → Link. Old data stays under the old IMEI and is shown in the history below.</div>
-          <div id="mHist" style="margin-top:8px;font-size:12px"></div>
-          <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:8px">
-            <label>Serial number stored in the controller (firmware V2.0-P2C9 or newer)</label>
-            <div id="mSnState" style="font-size:12px"></div>
-            <div class="row" style="margin-top:6px"><button id="mSnWrite">Write serial to controller</button></div>
-            <div class="note" style="font-size:12px;color:var(--mute);margin-top:4px">The controller saves it in its flash and sends it at every boot. If the modem or SIM is changed later, the new IMEI is linked to this machine by itself. Example: write FZ-RF-0012 once; after a modem swap the data still shows under FZ-RF-0012.</div>
-            <div id="mSnMsg" style="font-size:12px;margin-top:4px"></div>
+    <!-- SETUP (B043, admin / service): machine, serial, firmware, event log -->
+    <div id="subSetup" class="hidden">
+      <div class="grid">
+        <div id="mSlotSetup"></div>
+        <div>
+          <div class="card" id="ctlSnSec">
+            <h2>Serial number in the controller <span class="mute" style="font-weight:400;font-size:12px">(firmware P2C9 or newer)</span></h2>
+            <div id="ctlSnState" style="font-size:13px"></div>
+            <div id="mSnState" style="font-size:13px;margin-top:4px"></div>
+            <div class="row" style="margin-top:8px"><input id="ctlSnIn" placeholder="FZ-RF-0012" style="width:210px;text-transform:uppercase"><button class="primary" id="ctlSnWrite">Write to controller</button></div>
+            <div id="ctlSnMsg" style="font-size:12px;margin-top:4px"></div>
+            <div class="note">1 to 20 capital letters, digits or - / _. The controller saves it and sends it at every boot; if the modem is changed later, the new IMEI is linked to this machine by itself. Example: FZ-RF-0012.</div>
+          </div>
+          <div class="card" id="ctlFwSec">
+            <h2>Firmware</h2>
+            <div class="row" style="margin-bottom:8px"><span>Product:</span><select id="fwLineSel"></select><button id="fwLineSave">Save</button><span id="fwLineMsg" style="font-size:12px"></span></div>
+            <div id="ctlFwStatus" style="font-size:13px"></div>
+            <div id="fwProg" class="hidden" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--soft);font-size:13px"></div>
+            <div class="note">New products and firmware files are added in the <a href="#" id="goFw">Firmware tab</a>.</div>
+          </div>
+          <div class="card" id="ctlLogSec">
+            <h2>Event log from the controller <span class="mute" style="font-weight:400;font-size:12px">(firmware P2C16 or newer)</span></h2>
+            <div class="row">
+              <span class="mute">Size:</span>
+              <select id="ctlLogN"><option value="">Default</option><option value="4096">4 KB</option><option value="8192">8 KB</option><option value="16384">16 KB</option><option value="32768">32 KB</option></select>
+              <button class="primary" id="ctlLogGet">Get log</button>
+              <button id="ctlLogLast">Show last log</button>
+              <span class="flex1"></span>
+              <button id="ctlLogCopy" disabled>Copy</button>
+              <button id="ctlLogSave" disabled>Download .txt</button>
+            </div>
+            <div id="ctlLogMsg" style="font-size:12px;margin-top:4px"></div>
+            <pre id="ctlLogText" class="hidden" style="max-height:320px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px;font-size:11px;white-space:pre-wrap;margin:6px 0 0"></pre>
+            <div class="note">"Get log" sends {"c":"log"} to the machine. The machine must be online. It confirms (done), then sends the log in pieces; this box fills as they arrive (usually 1 to 5 minutes). Bigger size = more history but longer upload.</div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <p class="mute" style="text-align:center;font-size:12px">Build B042 · Freezigo IoT Dashboard</p>
+  <!-- MACHINE EDITOR (moved between the Setup tab and the machine list) -->
+  <div class="card form hidden" id="mForm">
+    <div class="row" style="margin-bottom:10px"><h2 id="mTitle" style="margin:0">Add machine</h2><span class="flex1"></span><button id="mClose" class="hidden">Close</button></div>
+    <div id="mFor" class="note"></div>
+    <label>Serial number</label><input id="mSerial" type="text" placeholder="FZ-RF-0012">
+    <label>Name</label><input id="mLabel" type="text" placeholder="Prompt van 1">
+    <label>Logic version (which firmware logic this machine runs)</label><input id="mLogic" type="text" placeholder="V2.0-P2C4">
+    <label>Relay names</label><div id="mRelays" class="namegrid"></div>
+    <label>Digital input names</label><div id="mDis" class="namegrid"></div>
+    <label>Temperature sensor names</label><div id="mTs" class="namegrid"></div>
+    <label>Notes</label><input id="mNotes" type="text" placeholder="Bada Dost i5 reefer, installed Nov 2026">
+    <div class="row"><button id="mSave" class="primary">Save machine</button></div>
+    <div id="mMsg" class="err"></div>
+    <div id="mLinkBox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+      <label>Modem (IMEI) of this machine</label>
+      <div class="row"><select id="mImei" style="min-width:260px"></select><button id="mLink">Link</button><button id="mUnlink" class="danger">Unlink</button></div>
+      <div class="note" style="font-size:12px;color:var(--mute);margin-top:4px">Example: modem of FZ-RF-0012 was replaced → pick the new IMEI → Link. Old data stays under the old IMEI and is shown in the history below. People who can see FZ-RF-0012 keep seeing it.</div>
+      <div id="mHist" style="margin-top:8px;font-size:12px"></div>
+    </div>
+  </div>
+
+  <!-- FIRMWARE (B043, admin / service): products, files, upload, which machine runs what -->
+  <section id="firmwareView" class="hidden">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Machines and their firmware</h2><span class="flex1"></span><button id="fwFleetRefresh">Refresh</button></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Machine</th><th>Name</th><th>Product</th><th>Main board</th><th>UI board</th><th>Newest file</th><th>Last update</th></tr></thead>
+        <tbody id="fwFleetRows"></tbody>
+      </table></div>
+      <div class="note">Click a machine to open its Setup tab and update it. Amber = a newer file of its product is uploaded.</div>
+    </div>
+    <div class="grid">
+      <div class="card form">
+        <h2>Upload a new firmware file</h2>
+        <table class="kv fwkv">
+          <tr><td>Product</td><td><select id="fwUpLine"></select></td></tr>
+          <tr><td>Board</td><td><select id="fwBoard" disabled><option value="main">Main board</option><option value="ui">UI board (display)</option></select><span class="mute" style="font-size:12px">Set from the file: a UI board file has the FZUI mark.</span></td></tr>
+          <tr><td>File</td><td><input id="fwFile" type="file" accept=".elf,.hex,.bin"><div class="mute" style="font-size:12px">The CubeIDE file <code>Debug\RC_MAIN_FIRMWARE_V2.elf</code> (.hex and .bin also work).</div></td></tr>
+          <tr><td>Build number</td><td><input id="fwBuild" type="number" min="1" max="65535" style="width:90px"> <span class="mute" style="font-size:12px">= <code>FIRMWARE_VERSION_NUM</code> in main.h. Example: 229 for V2.0-P2C29. Filled from the file when found.</span></td></tr>
+          <tr><td>Notes</td><td><input id="fwNotes" type="text" placeholder="What changed. Example: P2C29: UI update over RS485"></td></tr>
+        </table>
+        <div id="fwCheck" style="font-size:13px;margin:8px 0"></div>
+        <div class="row"><button class="primary" id="fwUpBtn" disabled>Upload</button><span id="fwUpMsg" style="font-size:13px"></span></div>
+      </div>
+      <div class="card form">
+        <h2>Products</h2>
+        <div id="fwLineList" style="margin-bottom:10px"></div>
+        <label>Add a product</label>
+        <div class="row"><input id="fwLineCode" type="text" placeholder="BMC" style="width:110px;text-transform:uppercase;margin:0"><input id="fwLineName" type="text" placeholder="Milk cooler" style="flex:1;margin:0"><button id="fwLineAdd">Add</button></div>
+        <div id="fwLineAddMsg" style="font-size:12px;margin-top:4px"></div>
+        <div class="note" style="margin-top:6px">Code: 1 to 12 capital letters, digits or -. A machine only gets firmware files of its own product.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Firmware files</h2><span class="flex1"></span><span class="mute">Product</span><select id="fwFilesLine"></select></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Product · board</th><th>Build</th><th>Size</th><th>CRC</th><th>Uploaded</th><th>Notes</th><th>Status</th><th></th></tr></thead>
+        <tbody id="fwRows"></tbody>
+      </table></div>
+      <div class="note">A retired file can no longer be sent to a machine.</div>
+    </div>
+  </section>
+
+  <!-- PEOPLE (admin) -->
+  <section id="accessView" class="hidden">
+    <div class="peoplewrap">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px"><h2 style="margin:0">People</h2><span class="flex1"></span><button id="newPersonBtn" class="primary">+ Add person</button></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Machines</th><th>Sees</th><th>Active</th></tr></thead>
+          <tbody id="peopleRows"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card form hidden" id="personForm">
+        <div class="row" style="margin-bottom:10px"><h2 id="pfTitle" style="margin:0">Add person</h2><span class="flex1"></span><button id="pfClose">Close</button></div>
+        <label>Email (this is the username)</label>
+        <input id="pfEmail" type="email" placeholder="prompt.ops@gmail.com">
+        <label>Name</label>
+        <input id="pfName" type="text" placeholder="Arshad (Prompt)">
+        <label>Password</label>
+        <input id="pfPass" type="password" placeholder="min 8 characters" autocomplete="new-password">
+        <div class="note">
+          Google (Gmail or @freezigo.in) or staff with an ERP login: leave empty.<br>
+          Customer without Google: type a password, for example <b>Cool@2026</b>, and give it to them. To reset it, type a new one and Save.
+        </div>
+        <label>Role</label>
+        <div class="seg2" id="pfRole">
+          <button data-r="customer">Customer</button><button data-r="staff">Staff</button><button data-r="service">Service</button><button data-r="admin">Admin</button>
+        </div>
+        <div class="note" id="pfRoleNote" style="margin-top:4px"></div>
+        <label style="margin-top:10px">Machines this person can see</label>
+        <div class="checks"><label><input type="checkbox" id="pfAll"> All machines (also new ones added later)</label></div>
+        <div class="checks" id="pfMachines"></div>
+        <label>What this person sees <a href="#" id="pfDefaults" style="font-size:12px;margin-left:6px">Reset to role default</a></label>
+        <div class="checks" id="pfSections"></div>
+        <div class="checks"><label><input type="checkbox" id="pfActive" checked> Active (untick to block)</label></div>
+        <div id="pfPreview" class="preview"></div>
+        <div class="row"><button id="pfSave" class="primary">Save</button><button id="pfDelete" class="danger hidden">Remove access</button></div>
+        <div id="pfMsg" class="err"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="mute" style="text-align:center;font-size:12px">Build B043 · Freezigo IoT Dashboard</p>
 </main>
 
 <script>
@@ -561,7 +600,7 @@ const SECTIONS = [
   ['settings','Settings (sp, dp, hys, dcv, tm, scenario)'],
   ['alarms','Alarms'],
   ['control','Control (send commands to the machine)'],
-  ['pressure','Pressure (P1–P3, bar; staff only)'],
+  ['pressure','Pressure (P1–P3, bar; staff only, never for a customer)'],
 ];
 
 const showErp = window.showErp
@@ -629,15 +668,16 @@ async function startInner(){
   showErp(ME.email);
   $('logoutBtn').classList.remove('hidden');
   $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('tabs').classList.remove('hidden');
-  $('tabAccess').classList.toggle('hidden', !canSvc());
-  $('tabAccess').textContent = ME.is_admin ? 'Access (admin)' : 'Machines (service)';
+  $('tabAccess').classList.toggle('hidden', !ME.is_admin);           // B043: People, admin only
+  $('tabFirmware').classList.toggle('hidden', !canSvc());           // B043: Firmware, admin and service
+  $('mNew').classList.toggle('hidden', !canSvc());
   // hide sections the person may not see
   document.querySelectorAll('.sec-temps').forEach(el=>el.classList.toggle('hidden', !has('temps')));
   document.querySelectorAll('.sec-power').forEach(el=>el.classList.toggle('hidden', !has('power')));
   document.querySelectorAll('.sec-io').forEach(el=>el.classList.toggle('hidden', !has('io')));
   document.querySelectorAll('.sec-events').forEach(el=>el.classList.toggle('hidden', !has('alarms') && !has('settings')));
-  const imei = new URLSearchParams(location.search).get('imei');
-  imei ? openMachine(imei) : showList();
+  const qs = new URLSearchParams(location.search), imei = qs.get('imei');
+  imei ? openMachine(imei, qs.get('tab')) : showList();
   startHealth();   // B014 alerts
 }
 function showLogin(msg, email){
@@ -662,12 +702,16 @@ $('logoutBtn').onclick = async () => { clearInterval(listTimer); clearInterval(h
 // ---- Tabs ----
 function showTab(name){
   $('tabMachines').classList.toggle('on', name==='machines');
+  $('tabFirmware').classList.toggle('on', name==='firmware');
   $('tabAccess').classList.toggle('on', name==='access');
   $('accessView').classList.toggle('hidden', name!=='access');
-  if (name==='access'){ clearInterval(listTimer); clearInterval(FW_TIMER); if (CTL) closeCtl(); current = null; $('listView').classList.add('hidden'); $('detailView').classList.add('hidden'); $('crumb').textContent=''; }
+  $('firmwareView').classList.toggle('hidden', name!=='firmware');
+  if (name !== 'machines'){ clearInterval(listTimer); clearInterval(FW_TIMER); closeCtl(); current = null; $('listView').classList.add('hidden'); $('detailView').classList.add('hidden'); $('crumb').textContent=''; history.replaceState(null,'',location.pathname); }
   if (name==='access') loadAccess();
+  if (name==='firmware') openFirmware();
 }
 $('tabMachines').onclick = () => { showTab('machines'); showList(); };
+$('tabFirmware').onclick = () => showTab('firmware');
 $('tabAccess').onclick = () => showTab('access');
 
 // ===================== B041: firmware update over GSM (main firmware P2C28+) =====================
@@ -756,8 +800,8 @@ $('fwUpBtn').onclick = async () => {
   if (!Number.isInteger(build) || build < 1){ $('fwUpMsg').className = 'err'; $('fwUpMsg').textContent = 'Type the build number, for example 229.'; return; }
   $('fwUpBtn').disabled = true; $('fwUpMsg').className = ''; $('fwUpMsg').textContent = 'Uploading…';
   try {
-    const line = curLine();
-    if (!line){ $('fwUpBtn').disabled = false; $('fwUpMsg').className = 'err'; $('fwUpMsg').textContent = 'Set the product of this machine first (top of this section).'; return; }
+    const line = $('fwUpLine').value;
+    if (!line){ $('fwUpBtn').disabled = false; $('fwUpMsg').className = 'err'; $('fwUpMsg').textContent = 'Pick the product first (top of this form).'; return; }
     const r = await api('fw_upload', { line, board: $('fwBoard').value, build, notes: $('fwNotes').value, data_b64: toB64(FW_BIN) });
     $('fwUpMsg').className = 'okmsg'; $('fwUpMsg').textContent = `✓ Uploaded ${r.file.line} ${r.file.board === 'ui' ? 'UI board' : 'main board'} build ${r.file.build} (${r.file.size.toLocaleString('en-GB')} bytes, CRC ${r.file.crc32}).`;
     $('fwFile').value = ''; $('fwBuild').value = ''; $('fwBuild').readOnly = false; delete $('fwBuild').dataset.auto; $('fwBoard').value = 'main'; $('fwNotes').value = ''; $('fwCheck').innerHTML = ''; FW_BIN = null;
@@ -767,9 +811,8 @@ $('fwUpBtn').onclick = async () => {
 async function loadFwFiles(){
   const tb = $('fwRows');
   try {
-    const line = curLine();
-    if (!line){ tb.innerHTML = '<tr><td colspan="8" class="mute">Set the product of this machine to see its files.</td></tr>'; return; }
-    FW_FILES = (await api('fw_list', { line })).rows; FW_FILES_AT = 0;
+    const line = $('fwFilesLine').value;
+    FW_FILES = (await api('fw_list', line ? { line } : {})).rows; FW_FILES_AT = 0;
     tb.innerHTML = FW_FILES.length ? FW_FILES.map(f => `<tr><td>${esc(f.line)} · ${esc(f.board)}</td><td><b>${f.build}</b></td><td>${f.size.toLocaleString('en-GB')}</td><td><code>${esc(f.crc32)}</code></td>
       <td>${fmtTs(f.uploaded_at)}<br><span class="mute">${esc((f.uploaded_by||'').split('@')[0])}</span></td><td>${esc(f.notes||'')}</td>
       <td>${f.status === 'ready' ? '<span class="tag ok">ready</span>' : '<span class="tag">retired</span>'}</td>
@@ -783,7 +826,30 @@ async function loadFwFiles(){
 }
 const alertMsg = m => { $('fwUpMsg').className = 'err'; $('fwUpMsg').textContent = m; };
 // after an upload, refresh this machine's update choices
-const fwAfterUpload = () => { if (CTL) loadFwCard(CTL.imei); };
+const fwAfterUpload = () => { loadFwFleet(); if (CTL) loadFwCard(CTL.imei); };
+// ---- B043: Firmware tab ----
+async function openFirmware(){ await loadFwLines(); loadFwFiles(); loadFwFleet(); }
+async function loadFwFleet(){
+  const tb = $('fwFleetRows');
+  try {
+    const [st, files] = await Promise.all([api('fw_status'), api('fw_list', {})]);
+    if (!machinesCache.length){ try { machinesCache = (await api('machines')).rows; } catch(e){} }
+    FW_ALL = files.rows.filter(f => f.board === 'main'); FW_FILES_AT = Date.now();
+    const newest = {}; files.rows.filter(f => f.status === 'ready').forEach(f => { const k = f.line + '|' + f.board; newest[k] = Math.max(newest[k] || 0, f.build); });
+    tb.innerHTML = st.rows.length ? st.rows.map(x => {
+      const m = machinesCache.find(r => r.imei === x.imei) || {}, nm = newest[(x.fw_line || '') + '|main'], nu = newest[(x.fw_line || '') + '|ui'];
+      const oldM = nm && x.fw_num && x.fw_num < nm, oldU = nu && x.ui_fw != null && Number(x.ui_fw) < nu;
+      return `<tr class="click" data-imei="${esc(x.imei)}"><td><b>${esc(m.serial_no || x.serial_no || '–')}</b> <span class="mute" style="font-size:11px">${esc(x.imei)}</span></td><td>${esc(m.label || '')}</td>
+        <td>${x.fw_line ? esc(x.fw_line) : '<span class="amber">not set</span>'}</td><td${oldM ? ' class="amber"' : ''}>${x.fw ? esc(x.fw) + ' <span class="mute">(' + (x.fw_num ?? '?') + ')</span>' : '–'}</td>
+        <td${oldU ? ' class="amber"' : ''}>${x.ui_fw ?? '–'}</td><td>${nm ? 'main ' + nm : ''}${nu ? (nm ? ' · ' : '') + 'UI ' + nu : ''}${!nm && !nu ? '<span class="mute">–</span>' : ''}</td>
+        <td>${x.fw_cmd_id ? `build ${esc(x.fw_cmd_build)} · ${esc(x.fw_cmd_status)} · ${fmtT(x.fw_cmd_at)}` : '<span class="mute">–</span>'}</td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="mute">No machine has sent a boot message yet.</td></tr>';
+    tb.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openMachine(tr.dataset.imei, 'setup'));
+  } catch(e){ tb.innerHTML = `<tr><td colspan="7" class="err">${esc(e.message)}</td></tr>`; }
+}
+$('fwFleetRefresh').onclick = loadFwFleet;
+$('fwFilesLine').onchange = loadFwFiles;
+$('goFw').onclick = e => { e.preventDefault(); showTab('firmware'); };
 
 // ---- machine page: Firmware card ----
 const FW_ERR = [
@@ -840,12 +906,12 @@ async function loadFwCard(imei){
       if ((st.fw_num || 0) < 232 && files.some(f => f.board === 'ui')){ files = files.filter(f => f.board !== 'ui'); uiNote = '<div class="note" style="margin-top:4px">UI board updates need main firmware P2C32 (build 232) or later.</div>'; }
       if (!line) h += `<div class="note" style="margin-top:8px">Set the product of this machine first (above). It then only gets firmware of that product.</div>`;
       else if ((st.fw_num || 0) < 228) h += `<div class="note" style="margin-top:8px">Updates over GSM need main firmware P2C28 (build 228) or later. This unit runs ${st.fw_num ?? '?'}: flash P2C28 with the Nucleo once.</div>`;
-      else if (!files.length) h += `<div class="note" style="margin-top:8px">No other ${esc(line)} firmware uploaded. Upload one below.</div>`;
+      else if (!files.length) h += `<div class="note" style="margin-top:8px">No other ${esc(line)} firmware uploaded. Upload one in the Firmware tab.</div>`;
       else h += `<div class="row" style="margin-top:8px"><select id="fwPick">${files.map(f => `<option value="${f.id}" data-b="${f.build}" data-board="${f.board}">${f.board === 'ui' ? 'UI board' : 'Main board'} build ${f.build}${f.board === 'ui' && Number(st.ui_fw) === f.build ? ' (running)' : ''}${f.notes ? ' · ' + esc(f.notes.slice(0, 40)) : ''}</option>`).join('')}</select>
         <button class="primary" id="fwSendBtn" ${busy ? 'disabled' : ''}>Update firmware</button></div><div id="fwSendMsg" style="font-size:12px;margin-top:4px">${st.ui_fw == null && files.some(f => f.board === 'ui') ? 'UI build not known yet. A UI update will still be tried.' : ''}</div>` + uiNote;
     }
     // B041: machine page shows status only; the update controls are in the control panel (admin)
-    body.innerHTML = statusH + (canSvc() ? '<div class="mute" style="font-size:12px;margin-top:6px">To update, open Control ▸ (Firmware section).</div>' : ''); body.classList.remove('mute');
+    body.innerHTML = statusH + (canSvc() ? '<div class="mute" style="font-size:12px;margin-top:6px">To update, open the Setup tab.</div>' : ''); body.classList.remove('mute');
     if ($('ctlFwStatus') && CTL && CTL.imei === imei) $('ctlFwStatus').innerHTML = h;
     const btn = $('fwSendBtn');
     if (btn) btn.onclick = async () => {
@@ -929,8 +995,11 @@ let FW_LINES = [];
 const curLine = () => (MCFG && MCFG.machine && MCFG.machine.fw_line) || (FWST && CTL && FWST.imei === CTL.imei && FWST.fw_line) || null;
 async function loadFwLines(){
   try { FW_LINES = (await api('fw_lines')).rows; } catch(e){ FW_LINES = []; }
-  const cur = curLine();
-  $('fwLineSel').innerHTML = `<option value="">— not set —</option>` + FW_LINES.map(l => `<option value="${esc(l.code)}" ${l.code === cur ? 'selected' : ''}>${esc(l.code)} · ${esc(l.name)}</option>`).join('');
+  const cur = curLine(), opts = FW_LINES.map(l => `<option value="${esc(l.code)}">${esc(l.code)} · ${esc(l.name)}</option>`).join('');
+  $('fwLineSel').innerHTML = '<option value="">— not set —</option>' + opts; $('fwLineSel').value = cur || '';
+  const up = $('fwUpLine').value; $('fwUpLine').innerHTML = '<option value="">— pick product —</option>' + opts; $('fwUpLine').value = up;
+  const fl = $('fwFilesLine').value; $('fwFilesLine').innerHTML = '<option value="">All products</option>' + opts; $('fwFilesLine').value = fl;
+  $('fwLineList').innerHTML = FW_LINES.length ? FW_LINES.map(l => `<span class="chip n"><b>${esc(l.code)}</b> ${esc(l.name)}</span>`).join(' ') : '<span class="mute">No products yet.</span>';
   $('fwLineMsg').className = ''; $('fwLineMsg').innerHTML = cur ? '' : '<span style="color:#a15c00">not set</span>';
 }
 $('fwLineSave').onclick = async () => {
@@ -939,17 +1008,17 @@ $('fwLineSave').onclick = async () => {
     await api('machine_fw_line', { imei, line });
     MCFG = await api('machine_cfg', { imei });
     $('fwLineMsg').className = 'okmsg'; $('fwLineMsg').textContent = '✓ saved';
-    FWST = null; loadFwCard(imei); loadFwFiles();
+    FWST = null; loadFwCard(imei);
   } catch(e){ $('fwLineMsg').className = 'err'; $('fwLineMsg').textContent = e.message; }
 };
 $('fwLineAdd').onclick = async () => {
   const code = $('fwLineCode').value.trim().toUpperCase(), name = $('fwLineName').value.trim();
   try {
     await api('fw_line_save', { code, name });
-    $('fwLineCode').value = ''; $('fwLineName').value = ''; $('fwLineNew').open = false;
-    await loadFwLines(); $('fwLineSel').value = code;
-    $('fwLineMsg').className = ''; $('fwLineMsg').textContent = `Added ${code}. Press Save to give it to this machine.`;
-  } catch(e){ $('fwLineMsg').className = 'err'; $('fwLineMsg').textContent = e.message; }
+    $('fwLineCode').value = ''; $('fwLineName').value = '';
+    await loadFwLines(); $('fwUpLine').value = code;
+    $('fwLineAddMsg').className = 'okmsg'; $('fwLineAddMsg').textContent = `Added ${code}. Give it to a machine in that machine's Setup tab.`;
+  } catch(e){ $('fwLineAddMsg').className = 'err'; $('fwLineAddMsg').textContent = e.message; }
 };
 // ---- B041: serial number in the control panel ----
 function loadCtlSn(){
@@ -1035,7 +1104,7 @@ async function loadGaps(from, to){
 
 // ---- Machine list ----
 function listHead(){
-  const c = ['Status','IMEI','Name','Last seen','FW'];
+  const c = ['Status','Machine','IMEI','Last seen','FW'];
   if (has('temps')) c.push('temp1','temp2','temp3','temp4','temp5');
   if (has('power')) c.push('dc1','dc2');
   if (has('pressure')) c.push('P1','P2','P3');
@@ -1056,7 +1125,7 @@ async function loadList(){
   if (!machinesCache.length){ tb.innerHTML = `<tr><td colspan="${head.length}" class="mute">No machines for this login yet.</td></tr>`; return; }
   tb.innerHTML = machinesCache.map(r => {
     const fv = fwMap[r.imei], fn = fv && fv.fw_num, nw = fv && newest && newest[fv.fw_line];
-    let t = `<td>${statusHtml(r)}</td><td>${esc(r.imei)}</td><td>${esc(machineName(r))||'<span class="mute">–</span>'}</td><td title="${fmtTs(r.received_at)}">${ago(r.received_at)}</td>`
+    let t = `<td>${statusHtml(r)}</td><td>${r.serial_no ? `<b>${esc(r.serial_no)}</b>${r.label ? ' · ' + esc(r.label) : ''}` : (r.label ? esc(r.label) : '<span class="mute">no machine</span>')}</td><td class="mute" style="font-size:12px">${esc(r.imei)}</td><td title="${fmtTs(r.received_at)}">${ago(r.received_at)}</td>`
       + `<td title="${esc(fv && fv.fw || '')}">${fn ? `<span${nw && fn < nw ? ' style="color:#b45309;font-weight:600" title="Newer ' + esc(fv.fw_line) + ' firmware ' + nw + ' is available"' : ''}>${fn}</span>${fv.fw_line ? ` <span class="mute" style="font-size:11px">${esc(fv.fw_line)}</span>` : ''}` : '<span class="mute">–</span>'}</td>`;
     if (has('temps')) t += [1,2,3,4,5].map(n=>`<td>${num(r['temp'+n])}</td>`).join('');
     if (has('power')) t += `<td>${num(r.dc1)}</td><td>${num(r.dc2)}</td>`;
@@ -1067,24 +1136,27 @@ async function loadList(){
   }).join('');
   tb.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openMachine(tr.dataset.imei));
   $('listUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB');
+  loadUnlinked();
 }
 function showList(){
-  if (CTL) closeCtl();
+  closeCtl(); SUB = 'overview';
   current = null;
   history.replaceState(null,'',location.pathname);
-  $('accessView').classList.add('hidden'); clearInterval(FW_TIMER); $('detailView').classList.add('hidden'); $('listView').classList.remove('hidden'); $('crumb').textContent='';
+  $('mSlotList').classList.add('hidden');
+  $('accessView').classList.add('hidden'); $('firmwareView').classList.add('hidden'); clearInterval(FW_TIMER); $('detailView').classList.add('hidden'); $('listView').classList.remove('hidden'); $('crumb').textContent='';
   loadList(); clearInterval(listTimer); listTimer = setInterval(loadList, LIST_REFRESH_MS);
 }
 $('refreshBtn').onclick = loadList;
 $('backBtn').onclick = showList;
 
 // ---- Machine detail ----
-async function openMachine(imei){
+async function openMachine(imei, sub){
   clearInterval(listTimer);
+  closeCtl(); SUB = 'overview';
   current = { imei };
   history.replaceState(null,'','?imei='+encodeURIComponent(imei));
-  $('accessView').classList.add('hidden'); $('listView').classList.add('hidden'); $('detailView').classList.remove('hidden');
-  $('tabMachines').classList.add('on'); $('tabAccess').classList.remove('on');
+  $('accessView').classList.add('hidden'); $('firmwareView').classList.add('hidden'); $('listView').classList.add('hidden'); $('detailView').classList.remove('hidden');
+  $('tabMachines').classList.add('on'); $('tabAccess').classList.remove('on'); $('tabFirmware').classList.remove('on');
   FWST = null; loadFwCard(imei);
   $('crumb').textContent = '/ ' + imei;
   if (!machinesCache.find(m=>m.imei===imei)) { try { machinesCache = (await api('machines')).rows; } catch(e){} }
@@ -1103,9 +1175,10 @@ async function openMachine(imei){
   }, LIST_REFRESH_MS);
   renderLatest(r);
   MCFG = null; LIVE_LAST = null;
-  api('machine_cfg', { imei }).then(c => { MCFG = c; try { buildPicker(); } catch(e) {} if (c.serial) $('dTitle').textContent = c.serial + ' · ' + imei + (c.machine && c.machine.label ? ' · ' + c.machine.label : ''); }).catch(() => {});
+  api('machine_cfg', { imei }).then(c => { MCFG = c; try { buildPicker(); } catch(e) {} if (CTL && CTL.imei === imei && SUB === 'setup') loadCtlSn(); if (c.serial) $('dTitle').textContent = c.serial + ' · ' + imei + (c.machine && c.machine.label ? ' · ' + c.machine.label : ''); }).catch(() => {});
   ctlButtonUpdate();
   setRange(24);
+  showSub(sub && subAllowed()[sub] ? sub : 'overview');      // B043
 }
 // B041: when a new message arrives and the graph ends within 3 h of now, slide the window so it ends now
 // (same length) and load the new data. Not while the user is dragging, scrolling or zooming.
@@ -1715,19 +1788,34 @@ const tName  = i => `T${i} ${MCFG?.machine?.t_names?.[i-1] || DEF_T[i-1]}`;
 const tcName = i => `C${i} ${DEF_TC[i-1]}`;             // { imei, st:{...live state}, base: ms when 'left' was read, busy, relays, di, t, sp:{orig, cur} }
 
 function canCtl(r){ return !!(ME && ME.can_control && r && r.rmode); }
+// ---- B043: machine page sub-tabs (Overview / Control / Setup) ----
+let SUB = 'overview';
+function subAllowed(){ const r = current && current.latest; return { overview: true, control: canCtl(r), setup: canSvc() }; }
+function updSubTabs(){
+  const a = subAllowed();
+  document.querySelectorAll('#subTabs button').forEach(b => { const s = b.dataset.sub; b.classList.toggle('hidden', !a[s]); b.classList.toggle('on', s === SUB); });
+  $('subTabs').classList.toggle('hidden', !a.control && !a.setup);
+  if (!a[SUB]) showSub('overview');
+}
 function ctlButtonUpdate(){
   const r = current && current.latest;
-  $('ctlBtn').classList.toggle('hidden', !canCtl(r));
+  updSubTabs();
   if (CTL && r && CTL.imei === r.imei) ctlFromRecord(r);
 }
-$('ctlBtn').onclick = () => openCtl();
-$('ctlClose').onclick = () => closeCtl();
-$('ctlFull').onclick = () => {
-  const on = !$('ctl').classList.contains('full');
-  $('ctl').classList.toggle('full', on); document.body.classList.toggle('ctl-full', on);
-  $('ctlFull').textContent = on ? '⇥ Side panel' : '⛶ Full screen';
-  if (!on) setTimeout(() => { if (charts.main) { charts.main.resize(); renderScroll(); } }, 50);
-};
+function showSub(name){
+  SUB = name;
+  document.querySelectorAll('#subTabs button').forEach(b => b.classList.toggle('on', b.dataset.sub === name));
+  $('subOverview').classList.toggle('hidden', name !== 'overview');
+  $('ctl').classList.toggle('hidden', name !== 'control');
+  $('subSetup').classList.toggle('hidden', name !== 'setup');
+  document.querySelector('#detailView .rangeBox').classList.toggle('hidden', name !== 'overview');
+  clearInterval(PG_T); clearInterval(CTL_PROG_T);
+  if (current) history.replaceState(null, '', '?imei=' + encodeURIComponent(current.imei) + (name !== 'overview' ? '&tab=' + name : ''));
+  if (name === 'overview'){ setTimeout(() => { if (charts.main){ charts.main.resize(); renderScroll(); } }, 30); return; }
+  if (!ensureCtl()) return;
+  if (name === 'control') openControl(); else openSetup();
+}
+document.querySelectorAll('#subTabs button').forEach(b => b.onclick = () => showSub(b.dataset.sub));
 
 function stateFromRecord(r){
   return { rm: r.rmode, mr: r.manual_relays || '000000000', dio: r.di_ovr || 'nnnnn', tso: r.t_ovr || 'nnnnn', isb: r.iss_byp || 0,
@@ -1742,62 +1830,70 @@ function ctlFromRecord(r){
   CTL.st = { ...CTL.st, ...s };
   renderLive();
 }
-function openCtl(){
-  const r = current && current.latest; if (!canCtl(r)) return;
-  CTL = { imei: r.imei, st: null, busy: false };
-  CTL.st = stateFromRecord(r);
+// CTL = the machine being worked on in Control or Setup
+function ensureCtl(){
+  const r = current && current.latest; if (!r) return false;
+  if (CTL && CTL.imei === r.imei) return true;
+  CTL = { imei: r.imei, st: stateFromRecord(r), busy: false, line: [], act: 'mode', modeSel: null, riskOk: false };
   CTL.relays = CTL.st.mr.split('').map(c => c === '1');
   CTL.di = CTL.st.dio.split(''); CTL.t = CTL.st.tso.split('');
-  $('ctlImei').textContent = (MCFG && MCFG.serial ? MCFG.serial + ' · ' : '') + r.imei;
-  CTL.line = [];
-  document.body.classList.add('ctl-open'); $('ctl').classList.remove('hidden');
   if (!HEALTH.length) loadHealth();
-  $('ctlLogSec').classList.toggle('hidden', !canSvc()); ++LOG_RUN; logMsg('', ''); showLog(null);
-  const adm = canSvc();                                  // B041: firmware and serial live in the panel
-  $('ctlFwSec').classList.toggle('hidden', !adm); $('ctlSnSec').classList.toggle('hidden', !adm);
-  FW_TRACK = null; $('fwProg').classList.add('hidden');
-  if (adm){ loadFwLines(); loadFwCard(r.imei); loadFwFiles(); loadCtlSn(); }
-  buildCtl(); routeButtons(); setTestMode(TESTMODE); renderLive(); loadHist(); ctlMsg('', ''); renderLine(); loadProg(); loadPanelData();
-  clearInterval(PG_T); PG_T = setInterval(() => { if (CTL && !document.hidden) loadPanelData(); }, 10000);
-  clearInterval(CTL_PROG_T); CTL_PROG_T = setInterval(() => { if (CTL) { loadProg(); } }, 5000);
-  setTimeout(() => { if (charts.main) { charts.main.resize(); renderScroll(); } }, 50);
+  return true;
+}
+function openControl(){
+  if (!CTL.built){ buildCtl(); CTL.built = true; }
+  setAct(CTL.act); renderLive(); loadHist(); renderLine(); loadProg(); loadPanelData();
+  PG_T = setInterval(() => { if (CTL && SUB === 'control' && !document.hidden) loadPanelData(); }, 10000);
+  CTL_PROG_T = setInterval(() => { if (CTL && SUB === 'control') loadProg(); }, 5000);
+}
+let SETUP_IMEI = null;
+async function openSetup(){
+  const imei = CTL.imei;
+  ++LOG_RUN; logMsg('', ''); showLog(null);
+  FW_TRACK = null; $('fwProg').classList.add('hidden'); $('mSnState').innerHTML = '';
+  loadFwLines(); loadFwCard(imei); loadCtlSn();
+  $('mSlotSetup').appendChild($('mForm')); $('mForm').classList.remove('hidden'); $('mClose').classList.add('hidden');
+  SETUP_IMEI = imei; MEDIT = null;
+  try { MADM = await api('machines_admin'); MADM_AT = Date.now(); } catch(e){ $('mMsg').textContent = e.message; return; }
+  if (!CTL || CTL.imei !== imei || SUB !== 'setup') return;
+  const sn = (MADM.links.find(l => l.imei === imei && !l.to_ts) || {}).serial_no;
+  editMachine(sn ? MADM.machines.find(m => m.serial_no === sn) : null);
 }
 let CTL_PROG_T = null, PG_T = null, PG = null;
 function closeCtl(){
-  clearInterval(CTL_PROG_T); clearInterval(PG_T);
-  CTL = null; document.body.classList.remove('ctl-open', 'ctl-full'); $('ctl').classList.add('hidden'); $('ctl').classList.remove('full');
-  setTimeout(() => { if (charts.main) { charts.main.resize(); renderScroll(); } }, 50);
+  clearInterval(CTL_PROG_T); clearInterval(PG_T); ++LOG_RUN; FW_TRACK = null;
+  CTL = null; SETUP_IMEI = null;
 }
 
 function fmtLeft(s){ s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h? h+' h ':'') + (h||m ? m+' min ':'') + x+' s'; }
+// B043: one strip at the top of the Control tab: what the machine does now
 function renderLive(){
   if (!CTL || !CTL.st) return;
-  const s = CTL.st;
+  const s = CTL.st, r = current && current.latest || {};
   const left = Math.max(0, s.left - (Date.now() - s.at)/1000);
-  const modeName = (MODES.find(m => m[0] === s.rm) || [s.rm, s.rm === 'manual' ? 'Manual' : s.rm])[1];
-  const ovrTxt = v => v.split('').map((c,i) => c==='n' ? '' : `${i+1}:${c==='1'?'ON':'OFF'}`).filter(Boolean).join(' ') || 'none';
-  const isb = [s.isb & 1 ? 'high temp' : '', s.isb & 2 ? 'low battery' : '', s.isb & 4 ? 'sensor fail' : ''].filter(Boolean).join(', ') || 'none';
-  $('ctlLive').innerHTML = `<h3>Machine now</h3><table class="live">
-    <tr><td>Mode</td><td><b>${esc(modeName)}</b> ${s.scenario ? `<span class="mute">(doing: ${esc(s.scenario)})</span>` : ''}</td></tr>
-    <tr><td>Timer</td><td>${left > 0 ? `<b id="ctlLeft">${fmtLeft(left)}</b> left, then <b>${esc(s.then)}</b> <button id="ctlKeep" class="tg" style="margin-left:4px">Keep going</button>` : '<span class="mute">no timer</span>'}</td></tr>
-    ${s.rm === 'manual' ? `<tr><td>Manual relays</td><td>${s.mr.split('').map((c,i)=> c==='1' ? 'R'+(i+1) : '').filter(Boolean).join(', ') || 'all off'}</td></tr>` : ''}
-    <tr><td>Relays now</td><td>${(s.relaysNow||[]).map((v,i)=> v ? 'R'+(i+1) : '').filter(Boolean).join(', ') || 'all off'}</td></tr>
-    <tr><td>DI overrides</td><td>${ovrTxt(s.dio)}</td></tr>
-    <tr><td>T overrides</td><td>${ovrTxt(s.tso)}</td></tr>
-    <tr><td>Ignored issues</td><td>${isb}</td></tr>
-    <tr><td>UI on machine</td><td>${(() => { const r = current && current.latest || {}; if (r.ui_pwr == null && r.ui_cb == null) return '<span class="mute">not sent (firmware before P2C5)</span>';
-        return `Power <b>${r.ui_pwr ? 'ON' : '<span style="color:var(--bad)">OFF</span>'}</b> · button on <b>${r.ui_cb ? 'cooling' : 'charging'}</b> side`; })()}</td></tr>
-    <tr><td>Firmware</td><td>${esc(fwOf(CTL.imei) || '–')}</td></tr>
-    <tr><td>Data interval</td><td>${s.int ?? '–'} s · running for <span id="ctlUp">${s.up != null ? fmtLeft(s.up + (Date.now()-s.at)/1000) : '–'}</span></td></tr>
-  </table>`;
+  const modeName = (MODES.find(m => m[0] === s.rm) || [s.rm, s.rm === 'manual' ? 'Manual' : (s.rm || '–')])[1];
+  const ovrTxt = (v, p) => v.split('').map((c,i) => c==='n' ? '' : `${p}${i+1} ${c==='1'?'On':'Off'}`).filter(Boolean).join(', ');
+  const ovr = [ovrTxt(s.dio, 'DI'), ovrTxt(s.tso, 'C')].filter(Boolean).join(', ') || 'none';
+  const isb = [s.isb & 1 ? 'high temp' : '', s.isb & 2 ? 'low battery' : '', s.isb & 4 ? 'sensor fail' : ''].filter(Boolean).join(', ');
+  const ui = r.ui_pwr == null && r.ui_cb == null ? '<span class="mute">not sent</span>' : `${r.ui_pwr ? 'on' : '<b style="color:var(--bad)">OFF</b>'}, button on ${r.ui_cb ? 'cooling' : 'charging'} side`;
+  $('ctlLive').innerHTML = `<div class="strip">
+    <span>${statusHtml(r)}</span>
+    <span><span class="k">Mode</span><b>${esc(modeName)}</b>${s.scenario ? ` <span class="mute">(doing ${esc(s.scenario)})</span>` : ''}</span>
+    <span><span class="k">Timer</span>${left > 0 ? `<b id="ctlLeft">${fmtLeft(left)}</b> then <b>${esc(s.then === 'standby' ? 'Standby' : 'Auto')}</b> <button id="ctlKeep" class="tg">Keep going</button>` : '<span class="mute">none</span>'}</span>
+    <span><span class="k">Relays on</span>${(s.relaysNow||[]).map((v,i)=> v ? 'R'+(i+1) : '').filter(Boolean).join(' ') || 'none'}</span>
+    <span><span class="k">Overrides</span>${ovr}${isb ? ` · <b style="color:var(--bad)">ignoring ${isb}</b>` : ''}</span>
+    <span><span class="k">UI</span>${ui}</span>
+    <span><span class="k">Firmware</span>${esc(fwOf(CTL.imei) || '–')}</span>
+    <span><span class="k">Data every</span>${s.int ?? '–'} s · up <span id="ctlUp">${s.up != null ? fmtLeft(s.up + (Date.now()-s.at)/1000) : '–'}</span></span>
+  </div>`;
   const k = $('ctlKeep');
-  if (k){ k.disabled = CTL.busy; k.onclick = () => sendCmd({ c:'status', for: forSec() }, `Keep going for ${$('ctlFor').selectedOptions[0].text}`); }
+  if (k){ k.disabled = CTL.busy; k.onclick = () => sendCmd({ c:'status', for: forSec() }, `Keep going for ${forText()}`); }
   document.querySelectorAll('#ctlModes button').forEach(b => b.classList.toggle('cur', b.dataset.m === s.rm));
   renderPred();
 }
 // tick the countdown and uptime every second without rebuilding the buttons
 setInterval(() => {
-  if (!CTL || !CTL.st || document.hidden) return;
+  if (!CTL || !CTL.st || document.hidden || SUB !== 'control') return;
   const s = CTL.st, el = $('ctlLeft'), up = $('ctlUp');
   const left = s.left - (Date.now() - s.at)/1000;
   if (el){ if (left <= 0) renderLive(); else el.textContent = fmtLeft(left); }
@@ -1805,52 +1901,38 @@ setInterval(() => {
 }, 1000);
 
 const forSec = () => Number($('ctlFor').value);
-setTimeout(() => { for (const id of ['ctlFor','ctlThen','ctlEnd']) { const e = $(id); if (e) e.addEventListener('change', () => renderPred()); } }, 0);
 const thenVal = () => $('ctlThen').value;
+const forText = () => $('ctlFor').selectedOptions[0].text;
 
+// ---------- B043: build an action (Mode / Relays / Overrides / Setpoints / Interval) ----------
 function buildCtl(){
-  // modes
-  $('ctlModes').innerHTML = MODES.map(([k,l]) => `<span style="display:flex;gap:2px"><button data-m="${k}" style="flex:1">${l}</button><button data-ml="${k}" title="Add to command line" style="padding:6px 6px">+</button></span>`).join('');
-  $('ctlModes').querySelectorAll('button[data-ml]').forEach(b => b.onclick = () => addLine(modeCmd(b.dataset.ml), modeLabel(b.dataset.ml)));
-  $('grpMode').innerHTML = MODES.filter(m => m[0] !== 'auto').map(([k,l]) => `<option value="${k}">${l}</option>`).join('');
-  $('ctlModes').querySelectorAll('button[data-m]').forEach(b => b.onclick = () => {
-    const label = b.textContent;
-    const cmd = b.dataset.m === 'auto' ? { c:'mode', v:'auto' } : { c:'mode', v:b.dataset.m, for:forSec(), then:thenVal() };
-    sendCmd(cmd, b.dataset.m === 'auto' ? 'Mode Auto' : `${label} for ${$('ctlFor').selectedOptions[0].text}, then ${thenVal()}`);
-  });
+  document.querySelectorAll('#actTabs button').forEach(b => b.onclick = () => setAct(b.dataset.a));
+  // modes: click = pick (blue), nothing is sent until "Send now"
+  const drawModes = () => {
+    $('ctlModes').innerHTML = MODES.map(([k,l]) => `<button data-m="${k}" class="${CTL.modeSel === k ? 'pick' : ''} ${CTL.st.rm === k ? 'cur' : ''}">${l}</button>`).join('');
+    $('ctlModes').querySelectorAll('button').forEach(b => b.onclick = () => { CTL.modeSel = CTL.modeSel === b.dataset.m ? null : b.dataset.m; drawModes(); actChanged(); });
+  };
+  CTL.drawModes = drawModes; drawModes();
   // relays
   const drawRelays = () => {
     $('ctlRelays').innerHTML = CTL.relays.map((on,i) => `<button data-i="${i}" class="${on?'on':''}">${esc(rName(i+1))}</button>`).join('');
-    $('ctlRelays').querySelectorAll('button').forEach(b => b.onclick = () => { CTL.relays[b.dataset.i] = !CTL.relays[b.dataset.i]; drawRelays(); });
+    $('ctlRelays').querySelectorAll('button').forEach(b => b.onclick = () => { CTL.relays[b.dataset.i] = !CTL.relays[b.dataset.i]; drawRelays(); actChanged(); });
   };
   drawRelays();
-  $('ctlRelayOff').onclick = () => { CTL.relays = CTL.relays.map(() => false); drawRelays(); };
-  $('ctlRelaySend').onclick = () => {
-    const r = CTL.relays.map(v => v ? '1' : '0').join('');
-    const on = r.split('').map((c,i)=> c==='1' ? 'R'+(i+1) : '').filter(Boolean).join(', ') || 'all off';
-    sendCmd({ c:'relay', r, for:forSec(), then:thenVal() }, `Manual relays: ${on} for ${$('ctlFor').selectedOptions[0].text}, then ${thenVal()}`);
-  };
+  $('ctlRelayOff').onclick = () => { CTL.relays = CTL.relays.map(() => false); drawRelays(); actChanged(); };
   // overrides
   const tri = (arr, prefix, i) => `<div class="tri"><b style="width:auto;min-width:34px">${esc(prefix==='DI' ? diName(i+1) : tcName(i+1))}</b><span class="seg">${[['n','Real'],['0','Off'],['1','On']].map(([v,l]) =>
       `<button data-a="${prefix}" data-i="${i}" data-v="${v}" class="${arr[i]===v?'sel':''} f${v}">${l}</button>`).join('')}</span>${prefix==='DI' && PROTECT_DI.includes(i+1) ? ' <span class="mute" style="font-size:11px">protection</span>' : ''}</div>`;
   const drawOvr = () => {
     $('ctlOvrDi').innerHTML = '<div class="mute" style="font-size:11px">Digital inputs</div>' + CTL.di.map((_,i) => tri(CTL.di,'DI',i)).join('');
     $('ctlOvrT').innerHTML = '<div class="mute" style="font-size:11px">Temperature conditions</div>' + CTL.t.map((_,i) => tri(CTL.t,'T',i)).join('');
-    document.querySelectorAll('#ctl .tri button').forEach(b => b.onclick = () => { (b.dataset.a==='DI' ? CTL.di : CTL.t)[b.dataset.i] = b.dataset.v; drawOvr(); });
+    document.querySelectorAll('#ctl .tri button').forEach(b => b.onclick = () => { (b.dataset.a==='DI' ? CTL.di : CTL.t)[b.dataset.i] = b.dataset.v; drawOvr(); actChanged(); });
   };
   drawOvr();
   $('ovHitemp').checked = !!(CTL.st.isb & 1); $('ovLowbat').checked = !!(CTL.st.isb & 2); $('ovSensor').checked = !!(CTL.st.isb & 4);
-  $('ctlOvrSend').onclick = () => {
-    const di = CTL.di.join(''), t = CTL.t.join('');
-    const risky = [];
-    PROTECT_DI.forEach(n => { if (di[n-1] !== 'n') risky.push(`${diName(n)} forced ${di[n-1]==='1'?'ON':'OFF'}`); });
-    if ($('ovHitemp').checked) risky.push('high temp ignored');
-    if ($('ovLowbat').checked) risky.push('low battery ignored');
-    if ($('ovSensor').checked) risky.push('sensor fail ignored');
-    if (risky.length && !confirm('This switches off machine protection:\n- ' + risky.join('\n- ') + '\n\nThe machine can run without its safety checks for ' + $('ctlFor').selectedOptions[0].text + '. Are you sure?')) return;
-    sendCmd({ c:'ovr', di, t, hitemp: $('ovHitemp').checked?1:0, lowbat: $('ovLowbat').checked?1:0, sensor: $('ovSensor').checked?1:0, for:forSec(), then:thenVal() },
-      `Overrides DI ${di}, T ${t}${risky.length ? ' (' + risky.join(', ') + ')' : ''}`);
-  };
+  ['ovHitemp','ovLowbat','ovSensor'].forEach(id => $(id).onchange = actChanged);
+  $('ctlOvrReal').onclick = () => { CTL.di = 'nnnnn'.split(''); CTL.t = 'nnnnn'.split(''); ['ovHitemp','ovLowbat','ovSensor'].forEach(id => $(id).checked = false); drawOvr(); actChanged(); };
+  $('ovrBox').ontoggle = () => { if (CTL && CTL.act === 'ovr' && !$('ovrBox').open) $('ovrBox').open = true; actChanged(); };
   $('ctlOvrClear').onclick = () => sendCmd({ c:'ovr', clear:1 }, 'Clear all overrides');
   // setpoints
   const cur = {}; SP_FIELDS.forEach(([,keys,src]) => keys.forEach((k,i) => { const a = CTL.st[src]; cur[k] = a && a[i] != null ? Number(a[i]) : null; }));
@@ -1858,61 +1940,47 @@ function buildCtl(){
   $('ctlSp').innerHTML = SP_FIELDS.map(([lab,keys]) => `<div class="spgrid" style="margin-bottom:4px"><span>${lab}</span>${keys.map(k =>
       `<label style="display:block"><span>${k}</span><input type="number" step="0.1" data-k="${k}" value="${cur[k] ?? ''}" title="${k}: ${SP_LIM[k][0]} to ${SP_LIM[k][1]}"></label>`).join('')}</div>`).join('') +
     '<div class="note">Limits: SP1–SP4 −40 to 90, SP5 −40 to 150, DP1–DP4 0.1 to 30, DP5 0.1 to 60, HYS −10 to 10, DCV1 0–100, DCV2 20–100, tm1/dt4 0–3600 s, dt2/dt5 1–3600 s.</div>';
-  $('ctlSp').querySelectorAll('input').forEach(i => i.oninput = () => i.classList.toggle('chg', i.value !== '' && Number(i.value) !== CTL.spOrig[i.dataset.k]));
-  $('ctlSpReset').onclick = () => $('ctlSp').querySelectorAll('input').forEach(i => { i.value = CTL.spOrig[i.dataset.k] ?? ''; i.classList.remove('chg'); });
-  $('ctlSpSend').onclick = async () => {
-    const ch = {};
-    for (const i of $('ctlSp').querySelectorAll('input.chg')){
-      const k = i.dataset.k, v = Math.round(Number(i.value)*10)/10, [lo,hi] = SP_LIM[k];
-      if (!Number.isFinite(v) || v < lo || v > hi){ ctlMsg('bad', `${k} must be from ${lo} to ${hi}.`); i.focus(); return; }
-      ch[k] = v;
-    }
-    const keys = Object.keys(ch); if (!keys.length){ ctlMsg('grey', 'No value changed.'); return; }
-    // split into commands of max ~120 characters
-    const parts = []; let cur = { c:'sp' };
-    for (const k of keys){ const t = { ...cur, [k]: ch[k] }; if (JSON.stringify(t).length > 120 && Object.keys(cur).length > 1){ parts.push(cur); cur = { c:'sp', [k]: ch[k] }; } else cur = t; }
-    parts.push(cur);
-    for (let n = 0; n < parts.length; n++){
-      const ok = await sendCmd(parts[n], `Setpoints ${parts.length > 1 ? `(${n+1} of ${parts.length}) ` : ''}${Object.keys(parts[n]).filter(k=>k!=='c').map(k=>k+'='+parts[n][k]).join(', ')}`);
-      if (!ok) return;
-      Object.keys(parts[n]).forEach(k => { if (k !== 'c') CTL.spOrig[k] = parts[n][k]; });
-      $('ctlSp').querySelectorAll('input').forEach(i => { if (i.dataset.k in parts[n]) i.classList.remove('chg'); });
-    }
-  };
-  wireLineButtons();
-  $('ctlInt').value = CTL.st.int ?? 30;
-  $('ctlIntSend').onclick = () => {
-    const v = Number($('ctlInt').value);
-    if (!Number.isInteger(v) || v < 30 || v > 300){ ctlMsg('bad', 'Interval must be a whole number from 30 to 300 s.'); return; }
-    sendCmd({ c:'interval', sec:v }, `Data interval ${v} s`);
-  };
+  $('ctlSp').querySelectorAll('input').forEach(i => i.oninput = () => { i.classList.toggle('chg', i.value !== '' && Number(i.value) !== CTL.spOrig[i.dataset.k]); actChanged(); });
+  $('ctlSpReset').onclick = () => { $('ctlSp').querySelectorAll('input').forEach(i => { i.value = CTL.spOrig[i.dataset.k] ?? ''; i.classList.remove('chg'); }); actChanged(); };
+  // interval
+  $('ctlInt').value = CTL.st.int ?? 30; $('ctlInt').oninput = actChanged;
+  $('ctlFor').onchange = actChanged; $('ctlThen').onchange = actChanged; $('ctlEnd').onchange = () => renderPred();
+  $('actSend').onclick = actSend; $('actAdd').onclick = actAdd;
+  $('ctlLineClear').onclick = () => { CTL.line = []; renderLine(); };
+  $('ctlLineRun').onclick = runPlan;
 }
+const ACT_P = { mode:'actMode', relay:'actRelay', ovr:'actOvrNote', sp:'actSp', int:'actInt' };
+function setAct(a){
+  CTL.act = a;
+  document.querySelectorAll('#actTabs button').forEach(b => b.classList.toggle('sel', b.dataset.a === a));
+  for (const [k,id] of Object.entries(ACT_P)) $(id).classList.toggle('hidden', k !== a);
+  const timed = a === 'mode' || a === 'relay' || a === 'ovr';
+  $('ovrBox').classList.toggle('hidden', !timed);
+  $('ovrBox').classList.toggle('solo', a === 'ovr');
+  if (a === 'ovr') $('ovrBox').open = true;
+  $('ovrSum').textContent = a === 'ovr' ? 'Overrides' : '+ With overrides (optional)';
+  actChanged();
+}
+const ovrOn = () => !!CTL && (CTL.act === 'ovr' || ((CTL.act === 'mode' || CTL.act === 'relay') && $('ovrBox').open));
 
-// ---------- command builders (shared by Send now, + Line and groups) ----------
-const forText = () => $('ctlFor').selectedOptions[0].text;
+// ---------- command builders ----------
 function modeCmd(m){ return m === 'auto' ? { c:'mode', v:'auto' } : { c:'mode', v:m, for:forSec(), then:thenVal() }; }
-function modeLabel(m){ const l = (MODES.find(x=>x[0]===m)||[m,m])[1]; return m === 'auto' ? 'Mode Auto' : `${l} (${forText()}, then ${thenVal()})`; }
+function modeLabel(m){ const l = (MODES.find(x=>x[0]===m)||[m,m])[1]; return m === 'auto' ? 'Mode Auto' : `${l} (${forText()}, then ${thenVal() === 'auto' ? 'Auto' : 'Standby'})`; }
 function relayCmd(){ return { c:'relay', r: CTL.relays.map(v => v ? '1' : '0').join(''), for:forSec(), then:thenVal() }; }
-function relayLabel(){ const on = CTL.relays.map((v,i)=> v ? rName(i+1) : '').filter(Boolean).join(', ') || 'all off'; return `Relays: ${on} (${forText()}, then ${thenVal()})`; }
+function relayLabel(){ const on = CTL.relays.map((v,i)=> v ? rName(i+1) : '').filter(Boolean).join(', ') || 'all off'; return `Relays: ${on} (${forText()}, then ${thenVal() === 'auto' ? 'Auto' : 'Standby'})`; }
 function ovrCmd(){ return { c:'ovr', di: CTL.di.join(''), t: CTL.t.join(''), hitemp: $('ovHitemp').checked?1:0, lowbat: $('ovLowbat').checked?1:0, sensor: $('ovSensor').checked?1:0, for:forSec(), then:thenVal() }; }
-function ovrRisky(){
-  const di = CTL.di.join(''), r = [];
-  PROTECT_DI.forEach(n => { if (di[n-1] !== 'n') r.push(`${diName(n)} forced ${di[n-1]==='1'?'ON':'OFF'}`); });
-  if ($('ovHitemp').checked) r.push('high temp ignored'); if ($('ovLowbat').checked) r.push('low battery ignored'); if ($('ovSensor').checked) r.push('sensor fail ignored');
-  return r;
-}
 function ovrLabel(){
   const f = (arr, nm) => arr.map((c,i) => c==='n' ? '' : `${nm(i+1)}=${c==='1'?'On':'Off'}`).filter(Boolean).join(', ');
   const parts = [f(CTL.di, diName), f(CTL.t, tcName)].filter(Boolean);
-  const r = ovrRisky().filter(x => x.includes('ignored'));
-  return `Overrides: ${parts.join(', ') || 'all real'}${r.length ? '; ' + r.join(', ') : ''} (${forText()}, then ${thenVal()})`;
+  const ig = [$('ovHitemp').checked ? 'high temp' : '', $('ovLowbat').checked ? 'low battery' : '', $('ovSensor').checked ? 'sensor fail' : ''].filter(Boolean);
+  return `Overrides: ${parts.join(', ') || 'all real'}${ig.length ? '; ignore ' + ig.join(', ') : ''} (${forText()}, then ${thenVal() === 'auto' ? 'Auto' : 'Standby'})`;
 }
-function confirmRisky(){ const r = ovrRisky(); return !r.length || confirm('This switches off machine protection:\n- ' + r.join('\n- ') + '\n\nThe machine can run without these safety checks for ' + forText() + '. Are you sure?'); }
-function spChanges(){
+let SP_ERR = '';
+function spChanges(silent){
   const ch = {};
   for (const i of $('ctlSp').querySelectorAll('input.chg')){
     const k = i.dataset.k, v = Math.round(Number(i.value)*10)/10, [lo,hi] = SP_LIM[k];
-    if (!Number.isFinite(v) || v < lo || v > hi){ ctlMsg('bad', `${k} must be from ${lo} to ${hi}.`); i.focus(); return null; }
+    if (!Number.isFinite(v) || v < lo || v > hi){ SP_ERR = `${k} must be from ${lo} to ${hi}.`; if (!silent){ ctlMsg('bad', SP_ERR); i.focus(); } return null; }
     ch[k] = v;
   }
   const parts = []; let cur = { c:'sp' };
@@ -1922,46 +1990,87 @@ function spChanges(){
 }
 const spLabel = c => 'Setpoints ' + Object.keys(c).filter(k=>k!=='c').map(k=>k+'='+c[k]).join(', ');
 
-// ---------- Check (send now) / Multiple commands (line) ----------
-let TESTMODE = (() => { try { return localStorage.getItem('iot_testmode') || 'check'; } catch(e){ return 'check'; } })();
-function setTestMode(m){
-  TESTMODE = m; try { localStorage.setItem('iot_testmode', m); } catch(e){}
-  $('tmCheck').classList.toggle('sel', m === 'check'); $('tmLine').classList.toggle('sel', m === 'line');
-  $('ctl').classList.toggle('m-check', m === 'check');
-  $('tmNote').innerHTML = m === 'check'
-    ? 'Every button sends at once. Example: press D-cooling → the machine does D-cooling now.'
-    : 'Buttons add steps to the command line (right column). Nothing is sent until you press <b>Run line</b>.';
-  const lab = { ctlRelaySend:['Send relays','+ Add relays'], ctlOvrSend:['Send overrides','+ Add overrides'], ctlSpSend:['Send changed values','+ Add changed values'],
-    ctlIntSend:['Send','+ Add'], grpRelay:['Relays + DI + T','+ Relays + DI + T'], grpMode1:['Mode + DI + T','+ Mode + DI + T'], ctlOvrClear:['Clear all overrides','+ Clear all overrides'] };
-  for (const [id,[a,b]] of Object.entries(lab)) if ($(id)) $(id).textContent = m === 'check' ? a : b;
-  document.querySelectorAll('#ctlModes button[data-m]').forEach(x => x.title = m === 'check' ? 'Send now' : 'Add to line');
+// what "Send now" / "Add to plan" would send, from the choices on screen
+function draft(){
+  if (!CTL) return { steps: [], err: '' };
+  const a = CTL.act, out = []; let err = '';
+  if (ovrOn()) out.push({ cmd: ovrCmd(), label: ovrLabel(), dur_s: 0 });
+  if (a === 'mode'){ if (!CTL.modeSel) err = 'Pick a mode first.'; else out.push({ cmd: modeCmd(CTL.modeSel), label: modeLabel(CTL.modeSel), dur_s: 0 }); }
+  else if (a === 'relay') out.push({ cmd: relayCmd(), label: relayLabel(), dur_s: 0 });
+  else if (a === 'sp'){ const p = spChanges(true); if (p === null) err = SP_ERR; else if (!p.length) err = 'Change at least one value (it turns yellow).'; else p.forEach(c => out.push({ cmd: c, label: spLabel(c), dur_s: 0 })); }
+  else if (a === 'int'){ const v = Number($('ctlInt').value); if (!Number.isInteger(v) || v < 30 || v > 300) err = 'Interval must be a whole number from 30 to 300 s.'; else out.push({ cmd: { c:'interval', sec: v }, label: `Data interval ${v} s`, dur_s: 0 }); }
+  return { steps: err ? [] : out, err };
+}
+function actChanged(){
+  if (!CTL) return;
+  const a = CTL.act, timed = a === 'mode' || a === 'relay' || a === 'ovr';
+  $('runForRow').classList.toggle('hidden', !timed || (a === 'mode' && CTL.modeSel === 'auto' && !ovrOn()));
+  const d = draft();
+  $('actNote').innerHTML = d.err ? esc(d.err) : d.steps.length ? '<b>Send now will send:</b> ' + d.steps.map(s => esc(s.label)).join(' → ') : '';
+  $('actSend').textContent = d.steps.length > 1 && a !== 'sp' ? `Send now (${d.steps.length} steps)` : 'Send now';
   renderPred();
 }
-$('tmCheck').onclick = () => setTestMode('check');
-$('tmLine').onclick = () => setTestMode('line');
-// in "line" mode the main buttons add to the line instead of sending
-function routeButtons(){
-  const pairs = [['ctlRelaySend','ctlRelayLine'],['ctlOvrSend','ctlOvrLine'],['ctlSpSend','ctlSpLine'],['grpRelay','grpRelayLine'],['grpMode1','grpModeLine']];
-  for (const [a,b] of pairs){ const send = $(a).onclick, add = $(b).onclick; $(a).onclick = (e) => TESTMODE === 'line' ? add(e) : send(e); $(b).classList.add('lineonly'); }
-  const intSend = $('ctlIntSend').onclick;
-  $('ctlIntSend').onclick = () => { if (TESTMODE !== 'line') return intSend(); const v = Number($('ctlInt').value);
-    if (!Number.isInteger(v) || v < 30 || v > 300){ ctlMsg('bad','Interval must be a whole number from 30 to 300 s.'); return; } addLine({ c:'interval', sec:v }, `Data interval ${v} s`); };
-  const clr = $('ctlOvrClear').onclick;
-  $('ctlOvrClear').onclick = () => TESTMODE === 'line' ? addLine({ c:'ovr', clear:1 }, 'Clear all overrides') : clr();
-  $('ctlModes').querySelectorAll('button[data-ml]').forEach(x => x.classList.add('lineonly'));
-  $('ctlModes').querySelectorAll('button[data-m]').forEach(x => { const send = x.onclick; x.onclick = () => TESTMODE === 'line' ? addLine(modeCmd(x.dataset.m), modeLabel(x.dataset.m)) : send(); });
+// ---------- B043: protection check (replaces the pop-up): a red box with an "I accept" tick ----------
+function cmdRisks(c){
+  const r = []; if (!c || c.c !== 'ovr' || c.clear) return r;
+  const di = c.di || 'nnnnn';
+  PROTECT_DI.forEach(n => { if (di[n-1] && di[n-1] !== 'n') r.push(`${diName(n)} forced ${di[n-1]==='1'?'ON':'OFF'}`); });
+  if (c.hitemp) r.push('high temp ignored'); if (c.lowbat) r.push('low battery ignored'); if (c.sensor) r.push('sensor fail ignored');
+  return r;
 }
-
-function wireLineButtons(){
-  $('ctlRelayLine').onclick = () => addLine(relayCmd(), relayLabel());
-  $('ctlOvrLine').onclick = () => { if (confirmRisky()) addLine(ovrCmd(), ovrLabel()); };
-  $('ctlSpLine').onclick = () => { const p = spChanges(); if (!p) return; if (!p.length){ ctlMsg('grey','No value changed.'); return; } p.forEach(c => addLine(c, spLabel(c))); };
-  $('grpRelay').onclick = () => { if (!confirmRisky()) return; runSteps([{ cmd: ovrCmd(), label: ovrLabel(), dur_s:0 }, { cmd: relayCmd(), label: relayLabel(), dur_s:0 }], 'Relays + DI + T'); };
-  $('grpRelayLine').onclick = () => { if (!confirmRisky()) return; addLine(ovrCmd(), ovrLabel()); addLine(relayCmd(), relayLabel()); };
-  $('grpMode1').onclick = () => { if (!confirmRisky()) return; const m = $('grpMode').value; runSteps([{ cmd: ovrCmd(), label: ovrLabel(), dur_s:0 }, { cmd: modeCmd(m), label: modeLabel(m), dur_s:0 }], 'Mode + DI + T'); };
-  $('grpModeLine').onclick = () => { if (!confirmRisky()) return; const m = $('grpMode').value; addLine(ovrCmd(), ovrLabel()); addLine(modeCmd(m), modeLabel(m)); };
-  $('ctlLineClear').onclick = () => { CTL.line = []; renderLine(); };
-  $('ctlLineRun').onclick = () => { if (!CTL.line.length){ ctlMsg('grey','The command line is empty. Add steps with the + buttons.'); return; } runSteps(CTL.line, 'Command line', $('ctlEnd').value).then(ok => { if (ok){ CTL.line = []; renderLine(); } }); };
+const stepsRisks = steps => [...new Set((steps || []).flatMap(s => cmdRisks(s.cmd)))];
+let RISK_SIG = '';
+function renderRisk(){
+  if (!CTL || !$('riskBox')) return;
+  const rd = stepsRisks(draft().steps), rl = stepsRisks(CTL.line);
+  const sig = JSON.stringify([rd, rl]);
+  if (sig !== RISK_SIG){ RISK_SIG = sig; CTL.riskOk = false; }
+  const box = $('riskBox');
+  if (!rd.length && !rl.length){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = `<b>This switches off machine protection</b>${rd.length ? `<div>Send now: ${esc(rd.join(', '))} for ${esc(forText())}</div>` : ''}${rl.length ? `<div>Plan: ${esc(rl.join(', '))}</div>` : ''}` +
+    `<label><input type="checkbox" id="riskOk" ${CTL.riskOk ? 'checked' : ''}> I accept: the machine can run without these safety checks</label>`;
+  $('riskOk').onchange = e => { if (CTL) CTL.riskOk = e.target.checked; };
+}
+function riskGate(steps){
+  if (!stepsRisks(steps).length || CTL.riskOk) return true;
+  ctlMsg('bad', 'This switches off machine protection. Tick "I accept" in the red box first.');
+  $('riskBox').scrollIntoView({ block:'center', behavior:'smooth' });
+  return false;
+}
+async function actSend(){
+  if (!CTL || CTL.busy) return;
+  const d = draft(); if (d.err){ ctlMsg('bad', esc(d.err)); return; }
+  if (!riskGate(d.steps)) return;
+  const resetPick = () => { if (CTL && CTL.act === 'mode'){ CTL.modeSel = null; CTL.drawModes(); actChanged(); } };
+  if (CTL.act === 'sp'){
+    for (let n = 0; n < d.steps.length; n++){
+      const s = d.steps[n];
+      const ok = await sendCmd(s.cmd, d.steps.length > 1 ? s.label.replace('Setpoints', `Setpoints (${n+1} of ${d.steps.length})`) : s.label);
+      if (!ok) return;
+      Object.keys(s.cmd).forEach(k => { if (k !== 'c') CTL.spOrig[k] = s.cmd[k]; });
+      $('ctlSp').querySelectorAll('input').forEach(i => { if (i.dataset.k in s.cmd) i.classList.remove('chg'); });
+    }
+    actChanged(); return;
+  }
+  if (d.steps.length === 1){ if (await sendCmd(d.steps[0].cmd, d.steps[0].label)) resetPick(); return; }
+  const name = (CTL.act === 'mode' ? 'Mode' : 'Relays') + ' + overrides';
+  if (await runSteps(d.steps, name)) resetPick();
+}
+function actAdd(){
+  if (!CTL) return;
+  const d = draft(); if (d.err){ ctlMsg('bad', esc(d.err)); return; }
+  if (CTL.line.length + d.steps.length > 20){ ctlMsg('bad', 'At most 20 steps in one plan.'); return; }
+  d.steps.forEach(s => CTL.line.push({ ...s }));
+  ctlMsg('grey', 'Added to plan: ' + esc(d.steps.map(s => s.label).join(' → ')));
+  if (CTL.act === 'mode'){ CTL.modeSel = null; CTL.drawModes(); }
+  renderLine(); actChanged();
+}
+function runPlan(){
+  if (!CTL) return;
+  if (!CTL.line.length){ ctlMsg('grey', 'The plan is empty. Build an action on the left and press "Add to plan".'); return; }
+  if (!riskGate(CTL.line)) return;
+  runSteps(CTL.line, 'Plan', $('ctlEnd').value).then(ok => { if (ok && CTL){ CTL.line = []; renderLine(); } });
 }
 
 // ---------- command line ----------
@@ -1970,7 +2079,7 @@ function addLine(cmd, label){
   if (!CTL) return;
   if (CTL.line.length >= 20){ ctlMsg('bad','At most 20 steps in one line.'); return; }
   CTL.line.push({ cmd, label, dur_s: 0 }); renderLine();
-  ctlMsg('grey', `Added to line: ${esc(label)}`);
+  ctlMsg('grey', `Added to plan: ${esc(label)}`);
 }
 function renderLine(){
   if (!CTL) return;
@@ -1978,7 +2087,8 @@ function renderLine(){
   $('ctlLine').innerHTML = L.length ? L.map((s,i) => `<div class="lstep"><span class="n">${i+1}</span><span class="t">${esc(s.label)}</span>
       ${i < L.length - 1 || true ? `<select data-w="${i}" title="When does the next step start?">${WAITS.map(([v,t]) => `<option value="${v}" ${s.dur_s==v?'selected':''}>${i < L.length-1 ? 'next ' : 'end '}${t}</option>`).join('')}</select>` : ''}
       <button data-u="${i}" title="Move up">↑</button><button data-x="${i}" title="Remove">✕</button></div>`).join('')
-    : '<div class="mute" style="font-size:12px">Empty. Use "+" or "+ Line" buttons to add steps.</div>';
+    : '<div class="mute" style="font-size:12px">Empty. Build an action on the left and press "Add to plan".</div>';
+  $('ctlLineRun').textContent = L.length ? `Run plan (${L.length} step${L.length > 1 ? 's' : ''})` : 'Run plan';
   $('ctlLine').querySelectorAll('select[data-w]').forEach(x => x.onchange = () => { L[x.dataset.w].dur_s = Number(x.value); renderPred(); });
   $('ctlLine').querySelectorAll('button[data-u]').forEach(x => x.onclick = () => { const i = +x.dataset.u; if (i > 0){ [L[i-1], L[i]] = [L[i], L[i-1]]; renderLine(); } });
   $('ctlLine').querySelectorAll('button[data-x]').forEach(x => x.onclick = () => { L.splice(+x.dataset.x, 1); renderLine(); });
@@ -1990,7 +2100,7 @@ async function runSteps(steps, name, endThen){
   setBusy(true); ctlMsg('wait', `⏳ ${esc(name)}: starting…`);
   try {
     const r = await api('prog_start', { imei: CTL.imei, name, end_then: endThen || thenVal(), steps: steps.map(s => ({ cmd: s.cmd, dur_s: s.dur_s || 0, label: s.label })) });
-    ctlMsg('ok', `▶ ${esc(name)} started (program ${r.program.id}). Progress is shown under the command line.`);
+    ctlMsg('ok', `▶ ${esc(name)} started (program ${r.program.id}). Progress is shown under "What will happen".`);
     loadProg(); setTimeout(loadHist, 2000);
     return true;
   } catch(e){ ctlMsg('bad', `✕ ${esc(name)}: ${esc(e.message)}`); return false; }
@@ -2077,6 +2187,7 @@ function fwDecide(inp, mode, manual, ov, cb, pwr){
 
 function renderPred(){
   if (!CTL || !CTL.st || !$('ctlPred')) return;
+  renderRisk();
   const s = CTL.st, r = current && current.latest || {};
   const inp = fwInputs({ ...r, sp: s.sp || r.sp, dp: s.dp || r.dp, dcv: s.dcv || r.dcv, tm: s.tm || r.tm });
   // UI button side, read from what the machine is doing now (unknown when idle / issue)
@@ -2115,7 +2226,9 @@ function renderPred(){
   ev.push([now, `<b>Now</b> · ${describe()}`]);
 
   let plan = [], startT = now, endThen = $('ctlEnd').value, src = '';
-  if (TESTMODE === 'line' && CTL.line.length){ plan = CTL.line; src = 'line'; }
+  const dd = draft();
+  if (CTL.line.length){ plan = CTL.line; src = 'line'; }
+  else if (dd.steps.length){ plan = dd.steps; src = 'draft'; }
   else if (CTL.prog){
     const p = CTL.prog, cur = p.steps[p.step];
     if (cur && p.step_done_at && cur.dur_s) startT = new Date(p.step_done_at).getTime() + cur.dur_s*1000;
@@ -2149,6 +2262,7 @@ function renderPred(){
   const horizon = Math.max(now + 30*60e3, (segs.length ? segs[segs.length-1].t1 : now) + 10*60e3, segStart + 10*60e3);
   mark(horizon);
   CTL.pred = { segs, horizon, now };
+  $('predSrc').textContent = { line: '(if you run the plan)', draft: '(if you press Send now)', program: '(program running)' }[src] || '(nothing planned)';
   const cbTxt = (r.ui_cb != null ? 'UI button (sent by machine) on ' : 'UI button (guessed) on ') + (cb === null ? 'unknown side – both sides checked' : cb ? 'cooling side' : 'charging side') + (pwr === null ? '; UI power not sent (assumed ON)' : pwr ? '; UI power ON' : '; UI power OFF');
   $('ctlPred').innerHTML = ev.map(([t, h]) => `<div class="ev"><span class="tm">${at(t)}</span><span>${h}</span></div>`).join('') +
     `<div class="note">Uses the firmware logic V2.0-P2C4 to P2C6 (CheckIssues, temperature logic, scenario logic, relay patterns) with today's readings held constant: T1–T5 ${[1,2,3,4,5].map(i => inp.T[i] == null ? '–' : inp.T[i]).join(' / ')} °C, DC2 ${inp.dc2 ?? '–'} V; ${cbTxt}. Real temperatures will move, so later steps can differ. Firmware on machine: ${esc(fwOf(CTL.imei) || '?')}${/P2C[4-6]/.test(fwOf(CTL.imei) || '') ? ' (same control logic as P2C4)' : ''}.</div>`;
@@ -2169,7 +2283,7 @@ async function loadPanelData(){
 $('pgBack').onchange = () => loadPanelData();
 const PG_COL = TEMP_COL;
 function drawPanel(){
-  if (!CTL || !PG || !CTL.pred || !$('cPanel')) return;
+  if (!CTL || !PG || !CTL.pred || !$('cPanel') || SUB !== 'control') return;
   const { segs, horizon, now } = CTL.pred;
   const lanes = [{ k:'mode', label:'Mode' }, ...[1,2,3,4,5,6,7,8,9].map(n => ({ k:'r'+n, label: rName(n) })), ...[1,2,3,4,5].map(n => ({ k:'di'+n, label: diName(n) }))];
   const LH = 13, padTop = lanes.length * LH + 8;
@@ -2230,7 +2344,7 @@ function drawPanel(){
 }
 
 function ctlMsg(kind, text){ const m = $('ctlMsg'); m.className = 'ctlmsg' + (kind ? ' show ' + kind : ''); m.innerHTML = text; }
-function setBusy(b){ if (!CTL) return; CTL.busy = b; document.querySelectorAll('#ctl .ctlbody button').forEach(x => { if (!x.closest('.tri') && !x.closest('#ctlRelays')) x.disabled = b; }); }
+function setBusy(b){ if (!CTL) return; CTL.busy = b; ['actSend','actAdd','ctlLineRun','ctlOvrClear'].forEach(id => { if ($(id)) $(id).disabled = b; }); }
 
 // send one command and follow it to done / failed. Returns true when done.
 async function sendCmd(cmd, label){
@@ -2327,12 +2441,40 @@ $('ctlLogSave').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([l.text], { type:'text/plain' }));
   a.download = `log_${(MCFG && MCFG.serial) || CTL.imei}_${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.txt`; a.click(); URL.revokeObjectURL(a.href);
 };
+const fmtDur = s => s % 3600 === 0 ? s/3600 + ' h' : s % 60 === 0 ? s/60 + ' min' : s + ' s';
+function cmdText(c){
+  if (!c) return '';
+  const tm = c.for ? ` · ${fmtDur(c.for)}, then ${c.then === 'auto' ? 'Auto' : 'Standby'}` : '';
+  const ml = m => (MODES.find(x => x[0] === m) || [m, m === 'manual' ? 'Manual' : m])[1];
+  switch (c.c){
+    case 'mode': return `Mode ${ml(c.v)}${c.v === 'auto' ? '' : tm}`;
+    case 'relay': { const on = (c.r || '').split('').map((v,i) => v === '1' ? rName(i+1) : '').filter(Boolean).join(', ') || 'all off'; return `Manual relays: ${on}${tm}`; }
+    case 'ovr': {
+      if (c.clear) return 'Clear all overrides';
+      const f = (v, nm) => (v || '').split('').map((x,i) => x === 'n' ? '' : `${nm(i+1)} ${x === '1' ? 'On' : 'Off'}`).filter(Boolean).join(', ');
+      const parts = [f(c.di, diName), f(c.t, tcName)].filter(Boolean);
+      const ig = [c.hitemp ? 'high temp' : '', c.lowbat ? 'low battery' : '', c.sensor ? 'sensor fail' : ''].filter(Boolean);
+      return `Overrides: ${parts.join(', ') || 'all real'}${ig.length ? '; ignore ' + ig.join(', ') : ''}${tm}`;
+    }
+    case 'sp': return 'Setpoints ' + Object.keys(c).filter(k => !['c','for','then'].includes(k)).map(k => k.toUpperCase() + ' ' + c[k]).join(', ');
+    case 'interval': return `Data interval ${c.sec} s`;
+    case 'status': return `Keep going${tm}`;
+    case 'serial': return `Write serial number ${c.v}`;
+    case 'log': return `Get event log${c.n ? ' (' + Math.round(c.n / 1024) + ' KB)' : ''}`;
+    case 'fw': return `Firmware → build ${c.v} (${c.b === 'ui' ? 'UI' : 'main'} board)`;
+  }
+  return JSON.stringify(c);
+}
 async function loadHist(){
   if (!CTL) return;
   try {
-    const rows = (await api('cmd_list', { imei: CTL.imei, limit: 15 })).rows;
+    const rows = (await api('cmd_list', { imei: CTL.imei, limit: 20 })).rows;
     const col = { done:'var(--ok)', failed:'var(--bad)', queued:'#2563eb', sent:'#2563eb', superseded:'var(--mute)' };
-    $('ctlHist').innerHTML = rows.length ? rows.map(c => `<div><b style="color:${col[c.status]||'inherit'}">${esc(c.status)}</b> · ${fmtTs(c.created_at)} · ${esc((c.created_by||'').split('@')[0])}<br>${c.cmd && c.cmd.c === 'fw' ? `<b>Firmware → build ${esc(c.cmd.v)}</b> <span class="mute">(${esc(c.cmd.b || 'main')} board)</span>` : `<code>${esc(JSON.stringify(c.cmd))}</code>`}${c.error ? ` <span class="err">${esc(c.error)}</span>` : ''}</div>`).join('') : '<span class="mute">No commands yet.</span>';
+    const word = { queued:'waiting', sent:'sent', done:'done', failed:'failed', superseded:'replaced' };
+    $('ctlHist').innerHTML = rows.length ? rows.map(c => `<div class="act"><span class="st" style="color:${col[c.status] || 'inherit'}">${esc(word[c.status] || c.status)}</span>
+      <span class="mute">${fmtTs(c.created_at)}</span> · <b>${esc(cmdText(c.cmd))}</b> <span class="mute">· ${esc((c.created_by || '').split('@')[0])}</span>
+      ${c.error ? ` <span class="err">${esc(c.error)}</span>` : ''}<details><summary>raw</summary><code>${esc(JSON.stringify(c.cmd))}</code></details></div>`).join('')
+      : '<span class="mute">No commands yet.</span>';
   } catch(e){ $('ctlHist').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
 
@@ -2370,37 +2512,146 @@ function renderLatest(r){
 // ---- Access (admin) ----
 // B041: admin = everything; service engineer = machine work only (no people)
 const canSvc = () => !!(ME && (ME.is_admin || ME.is_service || ME.can_service));
+// ---- B043: People (admin). Machines are given by serial number, so a modem swap changes nothing here ----
+const ROLE_INFO = {
+  customer: ['Customer', 'Sees only the machines you tick. Pressure is never shown to a customer.', ['temps','alarms']],
+  staff:    ['Staff', 'Freezigo team. Sees the data; sends commands only if you tick Control.', ['temps','power','io','settings','alarms','pressure']],
+  service:  ['Service', 'Control, Setup and Firmware on the machines they see. Cannot add people.', ['temps','power','io','settings','alarms','control','pressure']],
+  admin:    ['Admin', 'Everything, including this People page.', ['temps','power','io','settings','alarms','control','pressure']],
+};
+const SEC_SHORT = { temps:'temperatures', power:'DC voltage', io:'inputs and relays', settings:'settings', alarms:'alarms', control:'control', pressure:'pressure' };
+let PF_ROLE = 'customer';
+const roleOfP = p => p.role || (p.is_admin ? 'admin' : p.is_service ? 'service' : 'staff');
 async function loadAccess(){
-  $('peopleGrid').classList.toggle('hidden', !(ME && ME.is_admin));
-  if (!(ME && ME.is_admin)){ loadMachinesAdmin(); return; }
+  if (!(ME && ME.is_admin)) return;
   try { accessCache = await api('access_list'); }
   catch(e){ $('peopleRows').innerHTML = `<tr><td colspan="6" class="err">${esc(e.message)}</td></tr>`; return; }
-  const devName = imei => { const d = accessCache.devices.find(x=>x.imei===imei); return d ? (machineName(d) || imei) : imei; };
-  $('peopleRows').innerHTML = accessCache.people.map(p => `<tr class="click" data-email="${esc(p.email)}">
-    <td>${esc(p.email)}</td><td>${esc(p.name)}</td>
-    <td>${p.all_machines ? '<span class="chip n">All</span>' : (p.imeis.length ? p.imeis.map(i=>`<span class="chip n">${esc(devName(i))}</span>`).join('') : '<span class="mute">none</span>')}</td>
-    <td>${p.sections.length ? p.sections.map(s=>`<span class="chip n">${esc(s)}</span>`).join('') : '<span class="mute">none</span>'}</td>
-    <td>${p.is_admin ? 'Admin' : p.is_service ? 'Service' : ''}</td><td>${p.active ? 'Yes' : '<span class="err">Blocked</span>'}</td></tr>`).join('');
-  $('peopleRows').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => editPerson(accessCache.people.find(p=>p.email===tr.dataset.email)));
-  loadMachinesAdmin();
-  editPerson(null);
+  const mName = sn => { const m = accessCache.machines.find(x => x.serial_no === sn); return m ? sn + (m.label ? ' · ' + m.label : '') : sn; };
+  $('peopleRows').innerHTML = accessCache.people.map(p => {
+    const mc = p.all_machines ? '<span class="chip n">All</span>' : [...(p.serials || []).map(s => `<span class="chip n">${esc(mName(s))}</span>`), ...(p.imeis || []).map(i => `<span class="chip n">modem …${esc(i.slice(-4))}</span>`)].join('') || '<span class="mute">none</span>';
+    const secs = (p.sections || []).filter(s => !(roleOfP(p) === 'customer' && s === 'pressure'));
+    return `<tr class="click" data-email="${esc(p.email)}"><td>${esc(p.name || '')}</td><td>${esc(p.email)}</td><td>${ROLE_INFO[roleOfP(p)][0]}</td>
+      <td style="white-space:normal">${mc}</td><td style="white-space:normal">${secs.length ? secs.map(s => `<span class="chip n">${SEC_SHORT[s] || s}</span>`).join('') : '<span class="mute">nothing</span>'}</td>
+      <td>${p.active ? 'Yes' : '<span class="err">Blocked</span>'}</td></tr>`;
+  }).join('');
+  $('peopleRows').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => editPerson(accessCache.people.find(p => p.email === tr.dataset.email)));
+  if (editing) editPerson(accessCache.people.find(p => p.email === editing.email) || null, true);
 }
-// ---- Machines by serial number (B016) ----
-let MADM = null, MEDIT = null;
+function setRole(r, applyDefaults){
+  PF_ROLE = r;
+  $('pfRole').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.r === r));
+  $('pfRoleNote').textContent = ROLE_INFO[r][1];
+  if (applyDefaults) $('pfSections').querySelectorAll('input').forEach(i => i.checked = ROLE_INFO[r][2].includes(i.value));
+  lockSections(); pfPreview();
+}
+function lockSections(){
+  const pr = $('pfSections').querySelector('input[value=pressure]'), ct = $('pfSections').querySelector('input[value=control]');
+  if (pr){ const cust = PF_ROLE === 'customer'; if (cust) pr.checked = false; pr.disabled = cust; pr.parentElement.title = cust ? 'Staff only: never shown to a customer' : ''; }
+  if (ct){ const always = PF_ROLE === 'service' || PF_ROLE === 'admin'; if (always) ct.checked = true; ct.disabled = always; ct.parentElement.title = always ? 'Always on for this role' : ''; }
+}
+function pfPreview(){
+  const who = $('pfName').value.trim() || $('pfEmail').value.trim() || 'This person';
+  if (!$('pfActive').checked){ $('pfPreview').innerHTML = `<b>${esc(who)}</b> is blocked and sees nothing.`; return; }
+  const ms = [...$('pfMachines').querySelectorAll('input:checked')].map(i => i.dataset.name);
+  const machines = $('pfAll').checked ? 'all machines' : ms.length ? ms.join(', ') : 'no machines';
+  const secs = [...$('pfSections').querySelectorAll('input:checked')].map(i => i.value).filter(s => s !== 'control');
+  const ctl = $('pfSections').querySelector('input[value=control]')?.checked;
+  const extra = { service: ' Can use Setup and the Firmware tab.', admin: ' Can use Setup, Firmware and this People page.' }[PF_ROLE] || '';
+  $('pfPreview').innerHTML = `<b>${esc(who)}</b> sees <b>${esc(machines)}</b>: ${secs.length ? secs.map(s => SEC_SHORT[s]).join(', ') : 'no data'}. ${ctl ? 'Can send commands.' : 'Cannot send commands.'}${extra}`;
+}
+function editPerson(p, keepOpen){
+  editing = p;
+  $('personForm').classList.remove('hidden');
+  $('pfTitle').textContent = p ? 'Edit ' + (p.name || p.email) : 'Add person';
+  $('pfEmail').value = p?.email || ''; $('pfEmail').disabled = !!p;
+  $('pfName').value = p?.name || ''; $('pfPass').value = '';
+  $('pfAll').checked = !!p?.all_machines;
+  $('pfActive').checked = p ? p.active : true;
+  const linked = new Set((accessCache?.links || []).map(l => l.imei));
+  const free = (accessCache?.devices || []).filter(d => !linked.has(d.imei));
+  $('pfMachines').innerHTML = (accessCache?.machines || []).map(m => { const nm = m.serial_no + (m.label ? ' · ' + m.label : '');
+      return `<label><input type="checkbox" data-kind="s" value="${esc(m.serial_no)}" data-name="${esc(nm)}" ${p?.serials?.includes(m.serial_no) ? 'checked' : ''}> ${esc(nm)}</label>`; }).join('') +
+    free.map(d => `<label title="Modem not linked to a machine yet"><input type="checkbox" data-kind="i" value="${esc(d.imei)}" data-name="modem …${esc(d.imei.slice(-4))}" ${p?.imeis?.includes(d.imei) ? 'checked' : ''}> <span class="mute">modem ${esc(d.imei)} (no machine)</span></label>`).join('')
+    || '<span class="mute">No machines yet.</span>';
+  $('pfSections').innerHTML = SECTIONS.map(([k,l]) => `<label><input type="checkbox" value="${k}"> ${l}</label>`).join('');
+  const role = p ? roleOfP(p) : 'customer';
+  if (p) $('pfSections').querySelectorAll('input').forEach(i => i.checked = (p.sections || []).includes(i.value));
+  setRole(role, !p);
+  $('pfDelete').classList.toggle('hidden', !p);
+  if (!keepOpen){ $('pfMsg').className = 'err'; $('pfMsg').textContent = ''; }
+  toggleMachineBoxes();
+  $('personForm').querySelectorAll('input').forEach(i => { if (!i.dataset.pv){ i.dataset.pv = 1; i.addEventListener('input', pfPreview); i.addEventListener('change', pfPreview); } });
+  if (!keepOpen && window.innerWidth < 1000) $('personForm').scrollIntoView({ behavior:'smooth' });
+}
+function toggleMachineBoxes(){ $('pfMachines').querySelectorAll('input').forEach(i => i.disabled = $('pfAll').checked); pfPreview(); }
+$('pfAll').onchange = toggleMachineBoxes;
+$('pfRole').querySelectorAll('button').forEach(b => b.onclick = () => setRole(b.dataset.r, true));
+$('pfDefaults').onclick = e => { e.preventDefault(); setRole(PF_ROLE, true); };
+$('pfClose').onclick = () => { editing = null; $('personForm').classList.add('hidden'); };
+$('newPersonBtn').onclick = () => editPerson(null);
+$('pfSave').onclick = async () => {
+  const ticked = kind => [...$('pfMachines').querySelectorAll(`input[data-kind=${kind}]:checked`)].map(i => i.value);
+  const person = {
+    email: $('pfEmail').value.trim().toLowerCase(), name: $('pfName').value.trim(), password: $('pfPass').value,
+    is_new: !editing, all_machines: $('pfAll').checked, role: PF_ROLE,
+    serials: ticked('s'), imeis: ticked('i'),
+    sections: [...$('pfSections').querySelectorAll('input:checked')].map(i => i.value),
+    is_admin: PF_ROLE === 'admin', is_service: PF_ROLE === 'service', active: $('pfActive').checked,
+  };
+  $('pfMsg').className = 'err'; $('pfMsg').textContent = 'Saving…';
+  try {
+    const r = await api('access_save', { person });
+    const loginText = { created:'New login created.', password_set:'Password changed.', staff_existing:'Uses their existing ERP login (password not changed).', existing:'Login already existed.', unchanged:'', none:'No password set: they log in with Google using this email.' }[r.login] || '';
+    editing = { email: person.email };
+    await loadAccess();
+    $('pfMsg').className = 'okmsg'; $('pfMsg').textContent = 'Saved. ' + loginText;
+  } catch(e){ $('pfMsg').textContent = e.message; }
+};
+$('pfDelete').onclick = async () => {
+  if (!editing) return;
+  if (!confirm('Remove IoT access for ' + editing.email + '? Their login stays, but they will see no IoT data.')) return;
+  try { await api('access_delete', { email: editing.email }); editing = null; $('personForm').classList.add('hidden'); await loadAccess(); }
+  catch(e){ $('pfMsg').textContent = e.message; }
+};
+
+// ---- Machines by serial number (B016; B043: editor lives in Setup, or under the machine list for new machines) ----
+let MADM = null, MEDIT = null, MADM_AT = 0;
 async function loadMachinesAdmin(){
-  try { MADM = await api('machines_admin'); } catch(e){ $('mRows').innerHTML = `<tr><td colspan="4" class="err">${esc(e.message)}</td></tr>`; return; }
-  const cur = sn => (MADM.links.find(l => l.serial_no === sn && !l.to_ts) || {}).imei;
-  $('mRows').innerHTML = MADM.machines.length ? MADM.machines.map(m => `<tr class="click" data-s="${esc(m.serial_no)}"><td><b>${esc(m.serial_no)}</b></td><td>${esc(m.label)}</td><td>${cur(m.serial_no) ? esc(cur(m.serial_no)) : '<span class="mute">none</span>'}</td><td>${esc(m.logic_version)}</td></tr>`).join('')
-    : '<tr><td colspan="4" class="mute">No machines yet. Press "+ Add machine".</td></tr>';
-  $('mRows').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => editMachine(MADM.machines.find(m => m.serial_no === tr.dataset.s)));
-  const linked = new Set(MADM.links.filter(l => !l.to_ts).map(l => l.imei));
-  const free = MADM.devices.filter(d => !linked.has(d.imei));
-  $('mFree').innerHTML = free.length ? 'IMEIs not linked to a machine: ' + free.map(d => `<b>${esc(d.imei)}</b> (${agoText(d.last_seen)})`).join(', ') : '';
+  try { MADM = await api('machines_admin'); MADM_AT = Date.now(); } catch(e){ $('mMsg').textContent = e.message; return; }
   editMachine(MEDIT ? MADM.machines.find(m => m.serial_no === MEDIT) : null);
+  if (!$('listView').classList.contains('hidden')) loadUnlinked();
 }
+// B043: on the machine list (admin / service): modems with no machine, machines with no modem
+async function loadUnlinked(){
+  const box = $('unlinkedBox');
+  if (!canSvc()){ box.classList.add('hidden'); return; }
+  try { if (!MADM || Date.now() - MADM_AT > 60e3){ MADM = await api('machines_admin'); MADM_AT = Date.now(); } } catch(e){ return; }
+  const live = MADM.links.filter(l => !l.to_ts), li = new Set(live.map(l => l.imei)), ls = new Set(live.map(l => l.serial_no));
+  const freeI = MADM.devices.filter(d => !li.has(d.imei)), freeS = MADM.machines.filter(m => !ls.has(m.serial_no));
+  if (!freeI.length && !freeS.length){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<h2>Needs setting up</h2>' +
+    freeI.map(d => `<div class="row" style="margin:4px 0"><span>Modem <b>${esc(d.imei)}</b> · last message ${agoText(d.last_seen)} · not linked to a machine</span><span class="flex1"></span>
+      <button data-open="${esc(d.imei)}">Open</button><button class="primary" data-new="${esc(d.imei)}">Create machine for it</button></div>`).join('') +
+    freeS.map(m => `<div class="row" style="margin:4px 0"><span>Machine <b>${esc(m.serial_no)}</b>${m.label ? ' · ' + esc(m.label) : ''} · no modem linked</span><span class="flex1"></span>
+      <button data-edit="${esc(m.serial_no)}">Edit</button></div>`).join('');
+  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openMachine(b.dataset.open));
+  box.querySelectorAll('[data-new]').forEach(b => b.onclick = () => editorInList(null, b.dataset.new));
+  box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editorInList(MADM.machines.find(m => m.serial_no === b.dataset.edit), null));
+}
+function editorInList(m, imei){
+  $('mSlotList').appendChild($('mForm')); $('mSlotList').classList.remove('hidden');
+  $('mForm').classList.remove('hidden'); $('mClose').classList.remove('hidden');
+  SETUP_IMEI = imei || null; MEDIT = null;
+  editMachine(m);
+  $('mForm').scrollIntoView({ behavior:'smooth' });
+}
+$('mClose').onclick = () => { $('mSlotList').classList.add('hidden'); SETUP_IMEI = null; MEDIT = null; };
+$('mNew').onclick = async () => { if (!MADM){ try { MADM = await api('machines_admin'); MADM_AT = Date.now(); } catch(e){} } editorInList(null, null); };
 function editMachine(m){
   MEDIT = m ? m.serial_no : null;
-  $('mTitle').textContent = m ? 'Edit ' + m.serial_no : 'Add machine';
+  $('mTitle').textContent = m ? 'Machine ' + m.serial_no : 'New machine';
+  $('mFor').textContent = !m && SETUP_IMEI ? `For modem ${SETUP_IMEI}. Type the serial number and Save: the modem is linked to it at once.` : '';
   $('mSerial').value = m?.serial_no || ''; $('mSerial').disabled = !!m;
   $('mLabel').value = m?.label || ''; $('mLogic').value = m?.logic_version || ''; $('mNotes').value = m?.notes || '';
   const grid = (id, n, pre, vals, ex) => { $(id).innerHTML = Array.from({length:n}, (_,i) => `<label style="display:block"><span>${pre}${i+1}</span><input type="text" data-i="${i}" value="${esc((vals||[])[i] || '')}" placeholder="${ex[i] || ''}"></label>`).join(''); };
@@ -2414,7 +2665,7 @@ function editMachine(m){
     const owner = imei => (MADM.links.find(l => l.imei === imei && !l.to_ts) || {}).serial_no;
     $('mImei').innerHTML = '<option value="">— pick IMEI —</option>' + MADM.devices.map(d => `<option value="${esc(d.imei)}" ${d.imei===curImei?'selected':''}>${esc(d.imei)} · ${agoText(d.last_seen)}${owner(d.imei) && owner(d.imei)!==m.serial_no ? ' · now on ' + esc(owner(d.imei)) : ''}</option>`).join('');
     const hist = MADM.links.filter(l => l.serial_no === m.serial_no);
-    loadSnState(m.serial_no, curImei);
+    if (SUB === 'setup' && CTL) loadSnState(m.serial_no, curImei);
     $('mHist').innerHTML = hist.length ? '<b>IMEI history</b><br>' + hist.map(l => `${esc(l.imei)}: ${fmtT(l.from_ts)} to ${l.to_ts ? fmtT(l.to_ts) : 'now'} <span class="mute">(${esc((l.linked_by||'').split('@')[0])})</span>`).join('<br>') : '<span class="mute">No IMEI linked yet.</span>';
   }
 }
@@ -2423,7 +2674,6 @@ const fwNum = fw => { const m = /P2C(\d+)/.exec(fw || ''); return m ? Number(m[1
 let SN_CTX = null;
 async function loadSnState(serial, imei){
   SN_CTX = { serial, imei, ok: false };
-  $('mSnMsg').textContent = ''; $('mSnWrite').disabled = true;
   if (!imei){ $('mSnState').innerHTML = '<span class="mute">Link an IMEI first.</span>'; return; }
   $('mSnState').innerHTML = '<span class="mute">Reading last boot…</span>';
   try {
@@ -2434,90 +2684,43 @@ async function loadSnState(serial, imei){
     if (!b){ $('mSnState').innerHTML = '<span class="mute">No boot seen in the last 31 days. Restart the controller once to read its firmware.</span>'; return; }
     const n = fwNum(b.fw), sn = b.serial_no || '';
     SN_CTX.ok = n >= 9;
-    $('mSnState').innerHTML = `Last boot ${fmtT(b.ts)} · firmware <b>${esc(b.fw || '?')}</b> · serial in controller: ` +
+    $('mSnState').innerHTML = `Last boot ${fmtT(b.ts)} · serial stored in the controller: ` +
       (n < 9 ? '<span class="mute">this firmware cannot store a serial (needs P2C9)</span>'
         : sn ? (sn === serial ? `<b style="color:var(--ok)">${esc(sn)} ✓ matches</b>` : `<b style="color:#a15c00">${esc(sn)} (different from ${esc(serial)})</b>`)
         : '<b style="color:#a15c00">not set</b>');
-    $('mSnWrite').disabled = !SN_CTX.ok;
   } catch(e){ $('mSnState').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
-$('mSnWrite').onclick = async () => {
-  if (!SN_CTX || !SN_CTX.ok) return;
-  const { serial, imei } = SN_CTX;
-  $('mSnWrite').disabled = true; $('mSnMsg').className = ''; $('mSnMsg').textContent = `Sending ${serial} to ${imei}…`;
-  try {
-    const id = (await api('cmd_send', { imei, cmd: { c:'serial', v: serial } })).command.id;
-    const t0 = Date.now();
-    while (Date.now() - t0 < 90000){
-      await new Promise(r => setTimeout(r, 2000));
-      const c = (await api('cmd_get', { imei, id })).command;
-      if (c.status === 'done'){ $('mSnMsg').className = 'okmsg'; $('mSnMsg').textContent = `✓ Controller saved ${serial}. It will send it at every boot.`; await loadMachinesAdmin(); return; }
-      if (c.status === 'failed' || c.status === 'superseded'){ $('mSnMsg').className = 'err'; $('mSnMsg').textContent = `✕ ${c.error || c.status}`; $('mSnWrite').disabled = false; return; }
-      $('mSnMsg').textContent = `${c.status === 'sent' ? 'Sent, waiting for reply' : 'Waiting for machine'}…`;
-    }
-    $('mSnMsg').textContent = 'No reply yet. The command stays queued and goes when the machine is online.';
-  } catch(e){ $('mSnMsg').className = 'err'; $('mSnMsg').textContent = e.message; }
-  $('mSnWrite').disabled = false;
-};
-$('mNew').onclick = () => editMachine(null);
 $('mSave').onclick = async () => {
   const vals = id => [...$(id).querySelectorAll('input')].map(i => i.value.trim());
   const machine = { serial_no: $('mSerial').value, label: $('mLabel').value, logic_version: $('mLogic').value, notes: $('mNotes').value,
     relay_names: vals('mRelays'), di_names: vals('mDis'), t_names: vals('mTs') };
+  const isNew = !MEDIT, linkTo = isNew ? SETUP_IMEI : null;
   $('mMsg').className = 'err'; $('mMsg').textContent = 'Saving…';
-  try { const r = await api('machine_save', { machine }); MEDIT = r.serial_no; await loadMachinesAdmin(); $('mMsg').className='okmsg'; $('mMsg').textContent = 'Saved. Link the IMEI below if not done yet.'; machinesCache = []; }
-  catch(e){ $('mMsg').textContent = e.message; }
+  try {
+    const r = await api('machine_save', { machine }); MEDIT = r.serial_no;
+    if (linkTo) await api('machine_link', { serial_no: r.serial_no, imei: linkTo });
+    await loadMachinesAdmin();
+    $('mMsg').className = 'okmsg'; $('mMsg').textContent = linkTo ? `Saved and linked to modem ${linkTo}.` : 'Saved.';
+    machinesCache = []; afterMachineChange();
+  } catch(e){ $('mMsg').textContent = e.message; }
 };
 $('mLink').onclick = async () => {
   const imei = $('mImei').value; if (!imei || !MEDIT) return;
   const owner = (MADM.links.find(l => l.imei === imei && !l.to_ts) || {}).serial_no;
   if (owner && owner !== MEDIT && !confirm(`IMEI ${imei} is now on ${owner}. Move it to ${MEDIT}? ${owner} will have no IMEI.`)) return;
-  try { await api('machine_link', { serial_no: MEDIT, imei }); await loadMachinesAdmin(); $('mMsg').className='okmsg'; $('mMsg').textContent = `Linked ${imei} to ${MEDIT}.`; machinesCache = []; }
+  try { await api('machine_link', { serial_no: MEDIT, imei }); await loadMachinesAdmin(); $('mMsg').className='okmsg'; $('mMsg').textContent = `Linked ${imei} to ${MEDIT}.`; machinesCache = []; afterMachineChange(); }
   catch(e){ $('mMsg').textContent = e.message; }
 };
 $('mUnlink').onclick = async () => {
   if (!MEDIT || !confirm(`Unlink the IMEI from ${MEDIT}?`)) return;
-  try { await api('machine_link', { serial_no: MEDIT, imei: '' }); await loadMachinesAdmin(); } catch(e){ $('mMsg').textContent = e.message; }
+  try { await api('machine_link', { serial_no: MEDIT, imei: '' }); await loadMachinesAdmin(); machinesCache = []; afterMachineChange(); } catch(e){ $('mMsg').textContent = e.message; }
 };
-
-function editPerson(p){
-  editing = p;
-  $('pfTitle').textContent = p ? 'Edit ' + p.email : 'Add person';
-  $('pfEmail').value = p?.email || ''; $('pfEmail').disabled = !!p;
-  $('pfName').value = p?.name || ''; $('pfPass').value = '';
-  $('pfAll').checked = !!p?.all_machines;
-  $('pfAdmin').checked = !!p?.is_admin; $('pfService').checked = !!p?.is_service; $('pfActive').checked = p ? p.active : true;
-  $('pfMachines').innerHTML = (accessCache?.devices||[]).map(d => `<label><input type="checkbox" value="${esc(d.imei)}" ${p?.imeis?.includes(d.imei)?'checked':''}> ${esc(machineName(d) || d.imei)} <span class="mute">(${esc(d.imei.slice(-3))})</span></label>`).join('') || '<span class="mute">No machines yet.</span>';
-  $('pfSections').innerHTML = SECTIONS.map(([k,l]) => `<label><input type="checkbox" value="${k}" ${(p ? p.sections.includes(k) : k==='temps' || k==='alarms') ? 'checked':''}> ${l}</label>`).join('');
-  $('pfDelete').classList.toggle('hidden', !p);
-  $('pfMsg').className = 'err'; $('pfMsg').textContent = '';
-  toggleMachineBoxes();
+// after a save or link on the machine page: refresh names, title, serial and firmware cards
+function afterMachineChange(){
+  if (!current || !CTL || current.imei !== CTL.imei) return;
+  const imei = current.imei;
+  api('machine_cfg', { imei }).then(c => { MCFG = c; if (c.serial) $('dTitle').textContent = c.serial + ' · ' + imei + (c.machine && c.machine.label ? ' · ' + c.machine.label : ''); loadCtlSn(); loadFwLines(); try { buildPicker(); } catch(e){} if (CTL) CTL.built = false; }).catch(() => {});
 }
-function toggleMachineBoxes(){ $('pfMachines').querySelectorAll('input').forEach(i => i.disabled = $('pfAll').checked); }
-$('pfAll').onchange = toggleMachineBoxes;
-$('newPersonBtn').onclick = () => editPerson(null);
-$('pfSave').onclick = async () => {
-  const person = {
-    email: $('pfEmail').value.trim().toLowerCase(), name: $('pfName').value.trim(), password: $('pfPass').value,
-    is_new: !editing, all_machines: $('pfAll').checked,
-    imeis: [...$('pfMachines').querySelectorAll('input:checked')].map(i=>i.value),
-    sections: [...$('pfSections').querySelectorAll('input:checked')].map(i=>i.value),
-    is_admin: $('pfAdmin').checked, is_service: $('pfService').checked, active: $('pfActive').checked,
-  };
-  $('pfMsg').className='err'; $('pfMsg').textContent = 'Saving…';
-  try {
-    const r = await api('access_save', { person });
-    const loginText = { created:'New login created.', password_set:'Password changed.', staff_existing:'Uses their existing ERP login (password not changed).', existing:'Login already existed.', unchanged:'', none:'No password set: they log in with Google using this email.' }[r.login] || '';
-    await loadAccess();
-    $('pfMsg').className='okmsg'; $('pfMsg').textContent = 'Saved. ' + loginText;
-  } catch(e){ $('pfMsg').textContent = e.message; }
-};
-$('pfDelete').onclick = async () => {
-  if (!editing) return;
-  if (!confirm('Remove IoT access for ' + editing.email + '? Their login stays, but they will see no IoT data.')) return;
-  try { await api('access_delete', { email: editing.email }); await loadAccess(); }
-  catch(e){ $('pfMsg').textContent = e.message; }
-};
 
 sb.auth.onAuthStateChange((evt) => {
   if (evt === 'SIGNED_OUT') showLogin('');
