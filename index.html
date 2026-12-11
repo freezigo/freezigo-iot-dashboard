@@ -217,6 +217,24 @@
   .mlist{position:absolute;left:0;right:0;top:100%;z-index:10;max-height:280px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:0 6px 18px rgba(0,0,0,.1);padding:4px}
   .mlist label.mopt{display:flex !important;gap:8px;align-items:center;padding:5px 6px;margin:0 !important;font-size:13px;color:var(--ink);cursor:pointer;border-radius:4px}
   .mlist label.mopt:hover{background:var(--hover)}
+  /* ===== B045 ===== */
+  .pager{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px}
+  .pager button{padding:3px 10px}
+  .pager button:disabled{opacity:.4;cursor:default}
+  tr.inact td{color:var(--mute)}
+  tr.mgmore > td{background:var(--soft);white-space:normal}
+  .panel2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;padding:6px 2px}
+  @media (max-width:900px){.panel2{grid-template-columns:1fr}}
+  .panel2 input{padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+  .tag.k-alarm{background:#fdecec;color:#8a1c1c}
+  .tag.k-offline{background:#fff1d6;color:#a15c00}
+  .tag.k-reboot{background:#e0ecff;color:#1d4ed8}
+  .altable{table-layout:auto}
+  .altable td{padding:7px 8px}
+  .altable td:nth-child(2){min-width:170px}
+  .altable td:nth-child(4){min-width:150px}
+  .altable td:nth-child(6){min-width:210px}
+  #dIdent{font-size:12px;margin-top:4px}
   .mlist .mall{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);border-radius:0;font-size:12px;color:var(--acc);padding:5px 6px}
 </style>
 </head>
@@ -266,12 +284,14 @@
           <h2 style="margin:0">Machines</h2>
           <input id="mSearch" type="search" placeholder="Search serial, name or IMEI" style="width:260px">
           <span class="mute" id="listCount"></span>
+          <label class="mute" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="mInact"> Show inactive</label>
           <span class="flex1"></span>
           <span class="mute" id="listUpdated"></span>
           <button id="refreshBtn">Refresh</button>
         </div>
         <div class="scroll"><table><thead id="machineHead"></thead><tbody id="machineRows"></tbody></table></div>
-        <div class="note">Click a column name to sort, click again to reverse. Status: online first, then the machine silent the longest.</div>
+        <div id="livePager"></div>
+        <div class="note">One row per machine: its newest reading from any modem. Rows with "no machine" are modems whose controller is not fitted in a machine. Click a column name to sort, click again to reverse.</div>
       </div>
     </div>
 
@@ -286,14 +306,17 @@
           <select id="alStatus"><option value="all">Open and closed</option><option value="open">Open only</option><option value="closed">Closed only</option></select>
           <select id="alKind"><option value="">All types</option><option value="alarm">Alarms</option><option value="offline">Offline / switched off</option><option value="reboot">Restarts</option></select>
           <input id="alSearch" type="search" placeholder="Search machine, IMEI, alarm or note" style="width:260px">
+          <label class="mute" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="alInact"> Include inactive</label>
           <span class="flex1"></span><span id="alSummary" class="mute" style="font-size:13px"></span>
         </div>
         <div class="row bulk hidden" id="alBulk">
           <b id="alSelN">0</b> selected
           <input id="alNote" type="text" placeholder="Note, for example: sensor unplugged on bench" style="flex:1;min-width:220px">
-          <button class="primary" id="alClose">Close selected</button><button id="alReopen">Reopen selected</button>
+          <button class="primary" id="alClose">Close selected</button><button id="alReopen">Reopen selected</button><button class="danger hidden" id="alDelete">Delete selected</button>
+          <div id="alSelAll" style="flex-basis:100%;font-size:13px"></div>
         </div>
         <div class="scroll" style="margin-top:8px"><table class="altable"><thead id="alHead"></thead><tbody id="alRows"></tbody></table></div>
+        <div id="alPager"></div>
         <div class="note">Shows everything that was running at any time inside the range. Alarm = alarm reported by the controller. Offline = no data for 15 min or more, or the controller was switched off. Restart = the controller restarted for a reason other than power on (watchdog, software, reset pin). Close an alert once someone has checked it; type a note first to save it with the close. Updated every 2 min.</div>
       </div>
     </div>
@@ -301,15 +324,17 @@
     <div id="vManage" class="hidden">
       <div class="card">
         <div class="row" style="margin-bottom:10px">
-          <h2 style="margin:0">All machines</h2>
-          <input id="mgSearch" type="search" placeholder="Search serial, name, IMEI or product" style="width:260px">
+          <div class="seg2" id="mgKind" style="min-width:330px"><button data-k="machines" class="sel">Machines</button><button data-k="controllers">Controllers</button><button data-k="modems">Modems</button></div>
+          <input id="mgSearch" type="search" placeholder="Search serial, name, chip ID or IMEI" style="width:240px">
+          <select id="mgActive"><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">Active and inactive</option></select>
           <label class="mute" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="mgNeeds"> Needs something only</label>
           <span class="flex1"></span><span id="mgSummary" class="mute" style="font-size:13px"></span>
           <button id="mgRefresh">Refresh</button>
-          <button id="mNew" class="primary hidden">+ Add machine</button>
+          <button id="mNew" class="primary hidden">+ New machine</button>
         </div>
         <div class="scroll"><table><thead id="mgHead"></thead><tbody id="mgRows"></tbody></table></div>
-        <div class="note">One row per machine (serial number), plus modems that are not linked to a machine. Click a row to open its Setup tab. Amber = needs doing; "main update 235" = a newer file of its product is uploaded.</div>
+        <div id="mgPager"></div>
+        <div class="note">A machine is created by people (serial number). A controller is fitted in a machine (Setup tab of the machine, or Controllers here). A modem is found on a controller by itself at every boot. Every move is kept as history; old data stays with the machine it came from. Inactive = hidden from lists and alerts; data is never removed by it.</div>
       </div>
       <div id="mSlotList" class="hidden"></div>
     </div>
@@ -333,6 +358,7 @@
         </span>
       </div>
       <div class="mute" id="dInfo" style="margin-top:8px"></div>
+      <div class="mute" id="dIdent"></div>
       <div class="subtabs" id="subTabs">
         <button data-sub="overview" class="on">Overview</button>
         <button data-sub="control" class="hidden">Control</button>
@@ -479,7 +505,7 @@
             <div id="mSnState" style="font-size:13px;margin-top:4px"></div>
             <div class="row" style="margin-top:8px"><input id="ctlSnIn" placeholder="FZ-RF-0012" style="width:210px;text-transform:uppercase"><button class="primary" id="ctlSnWrite">Write to controller</button></div>
             <div id="ctlSnMsg" style="font-size:12px;margin-top:4px"></div>
-            <div class="note">1 to 20 capital letters, digits or - / _. The controller saves it and sends it at every boot; if the modem is changed later, the new IMEI is linked to this machine by itself. Example: FZ-RF-0012.</div>
+            <div class="note">1 to 20 capital letters, digits or - / _. This is the serial the controller shows and sends at boot. Which machine a controller is in is decided by "Fit in this machine" (left); fitting writes the serial here by itself. Example: FZ-RF-0012.</div>
           </div>
           <div class="card" id="ctlFwSec">
             <h2>Firmware</h2>
@@ -503,6 +529,13 @@
             <pre id="ctlLogText" class="hidden" style="max-height:320px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px;font-size:11px;white-space:pre-wrap;margin:6px 0 0"></pre>
             <div class="note">"Get log" sends {"c":"log"} to the machine. The machine must be online. It confirms (done), then sends the log in pieces; this box fills as they arrive (usually 1 to 5 minutes). Bigger size = more history but longer upload.</div>
           </div>
+          <div class="card hidden" id="delCard">
+            <h2>Delete data of this machine <span class="mute" style="font-weight:400;font-size:12px">(admin)</span></h2>
+            <div class="row"><span class="mute">From</span><input id="delFrom" type="datetime-local"><span class="mute">to</span><input id="delTo" type="datetime-local"><button id="delCount">Count</button></div>
+            <div id="delInfo" style="font-size:13px;margin-top:6px"></div>
+            <div class="row hidden" id="delConfirm" style="margin-top:6px"><span>Type <b id="delSn"></b> to confirm:</span><input id="delType" type="text" style="width:180px;margin:0"><button class="danger" id="delGo">Delete</button></div>
+            <div class="note">Removes this machine's readings, boots, alerts and updates in the range, from every modem it used. It cannot be undone, and each delete is logged. To keep the data but hide the machine, untick "Machine is active" instead.</div>
+</div>
         </div>
       </div>
     </div>
@@ -522,9 +555,12 @@
     <div class="row"><button id="mSave" class="primary">Save machine</button></div>
     <div id="mMsg" class="err"></div>
     <div id="mLinkBox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
-      <label>Modem (IMEI) of this machine</label>
-      <div class="row"><select id="mImei" style="min-width:260px"></select><button id="mLink">Link</button><button id="mUnlink" class="danger">Unlink</button></div>
-      <div class="note" style="font-size:12px;color:var(--mute);margin-top:4px">Example: modem of FZ-RF-0012 was replaced → pick the new IMEI → Link. Old data stays under the old IMEI and is shown in the history below. People who can see FZ-RF-0012 keep seeing it.</div>
+      <label>Controller in this machine</label>
+      <div id="mCtlNow" style="font-size:13px"></div>
+      <div class="row" style="margin-top:6px"><select id="mCtlPick" style="min-width:240px"></select><span class="mute">from</span><input id="mCtlFrom" type="datetime-local"><button id="mCtlFit">Fit in this machine</button><button id="mCtlOut" class="danger">Take controller out</button></div>
+      <div class="note" style="font-size:12px;color:var(--mute);margin-top:4px">Example: controller CTL-0012 was moved into this machine on 10 Dec at 09:00. Pick it, set 10 Dec 09:00, press Fit. Its data from that time moves to this machine, and this machine's serial is written into the controller.</div>
+      <div class="row" style="margin-top:8px"><label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink);font-size:14px;margin:0"><input type="checkbox" id="mActive"> Machine is active</label></div>
+      <div class="note" style="font-size:12px;color:var(--mute);margin-top:4px">Inactive = hidden from lists and alerts. Its data stays, and new data is still saved.</div>
       <div id="mHist" style="margin-top:8px;font-size:12px"></div>
     </div>
   </div>
@@ -610,7 +646,7 @@
     </div>
   </section>
 
-  <p class="mute" style="text-align:center;font-size:12px">Build B044 · Freezigo IoT Dashboard</p>
+  <p class="mute" style="text-align:center;font-size:12px">Build B045 · Freezigo IoT Dashboard</p>
 </main>
 
 <script>
@@ -1150,13 +1186,13 @@ async function loadGaps(from, to){
 }
 
 // ---- Machine list ----
-// ===================== B044: Machines tab = Machines / Alarms / Manage =====================
+// ===================== B044/B045: Machines tab = Machines / Alarms / Manage =====================
 let LIST_VIEW = 'live', FWMAP = {}, FW_NEWEST = null;
 // ---- sortable tables: click a column head to sort, click again to reverse ----
 const SORTS = { live: { k: 'status', d: 1 }, alarms: { k: 'start', d: -1 }, manage: { k: 'needs', d: -1 } };
 function cmpVals(a, b){
   const na = a == null || a === '' || (typeof a === 'number' && isNaN(a)), nb = b == null || b === '' || (typeof b === 'number' && isNaN(b));
-  if (na || nb) return na && nb ? 0 : na ? 1 : -1;                  // empty values always at the bottom
+  if (na || nb) return na && nb ? 0 : na ? 1 : -1;
   return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'en', { numeric: true });
 }
 function sortRows(rows, view, keyOf){
@@ -1174,15 +1210,34 @@ function headHtml(view, cols){
 function wireHead(el, view, rerender){
   el.querySelectorAll('th.sort').forEach(th => th.onclick = () => {
     const s = SORTS[view];
-    if (s.k === th.dataset.k) s.d = -s.d; else { s.k = th.dataset.k; s.d = ['last','start','end','dur','alarms','needs'].includes(th.dataset.k) ? -1 : 1; }
-    rerender();
+    if (s.k === th.dataset.k) s.d = -s.d; else { s.k = th.dataset.k; s.d = ['last','start','end','dur','alarms','needs','seen'].includes(th.dataset.k) ? -1 : 1; }
+    PAGES[view].n = 0; rerender();
   });
 }
 const findText = (q, ...vals) => { q = q.trim().toLowerCase(); return !q || vals.some(v => String(v ?? '').toLowerCase().includes(q)); };
 
-// ---- Machines (live list) ----
+// ---- B045: pages (Back / Next / page size) for every long table ----
+const PAGES = { live: { n: 0, size: 100 }, alarms: { n: 0, size: 100 }, manage: { n: 0, size: 100 } };
+function pageOf(view, rows){
+  const p = PAGES[view], size = p.size || Math.max(rows.length, 1), pages = Math.max(1, Math.ceil(rows.length / size));
+  if (p.n >= pages) p.n = pages - 1; if (p.n < 0) p.n = 0;
+  return { rows: rows.slice(p.n * size, p.n * size + size), pages, n: p.n, total: rows.length, from: rows.length ? p.n * size + 1 : 0, to: Math.min(rows.length, p.n * size + size) };
+}
+function drawPager(el, view, pg, rerender){
+  const p = PAGES[view];
+  el.innerHTML = `<div class="pager"><span class="mute">${pg.total ? `${pg.from}–${pg.to} of ${pg.total}` : '0 rows'}</span>
+    <button data-pg="first" ${pg.n ? '' : 'disabled'}>«</button><button data-pg="prev" ${pg.n ? '' : 'disabled'}>‹ Back</button>
+    <span>Page <b>${pg.n + 1}</b> of ${pg.pages}</span>
+    <button data-pg="next" ${pg.n < pg.pages - 1 ? '' : 'disabled'}>Next ›</button><button data-pg="last" ${pg.n < pg.pages - 1 ? '' : 'disabled'}>»</button>
+    <span class="mute">Rows per page</span><select data-ps>${[50, 100, 250, 0].map(v => `<option value="${v}" ${p.size === v ? 'selected' : ''}>${v || 'All'}</option>`).join('')}</select></div>`;
+  el.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { const k = b.dataset.pg; p.n = k === 'first' ? 0 : k === 'prev' ? p.n - 1 : k === 'next' ? p.n + 1 : pg.pages - 1; rerender(); });
+  el.querySelector('[data-ps]').onchange = e => { p.size = Number(e.target.value); p.n = 0; rerender(); };
+}
+const pageKey = r => r.imei || r.serial_no || r.data_imei;           // a machine page opens by its modem, or by serial if it has none
+
+// ---- Machines (live list): one row per machine, plus modems on no machine ----
 function listCols(){
-  const c = [['Status','status'], ['Machine','machine'], ['IMEI','imei'], ['Last seen','last'], ['FW','fw']];
+  const c = [['Status','status'], ['Machine','machine'], ['Modem (IMEI)','imei'], ['Last seen','last'], ['FW','fw']];
   if (has('temps')) [1,2,3,4,5].forEach(n => c.push(['temp' + n, 'temp' + n]));
   if (has('power')) c.push(['dc1','dc1'], ['dc2','dc2']);
   if (has('pressure')) c.push(['P1','pres1'], ['P2','pres2'], ['P3','pres3']);
@@ -1191,20 +1246,20 @@ function listCols(){
   return c;
 }
 function liveKey(r, k){
-  const age = (Date.now() - new Date(r.received_at)) / 1000;
+  const age = r.received_at ? (Date.now() - new Date(r.received_at)) / 1000 : 1e12;
   switch (k){
-    case 'status': return (isOnline(r) ? 0 : 1e9) + age;                   // online first, then the longest silent last
-    case 'machine': return r.serial_no || r.label || '~' + r.imei;
-    case 'imei': return r.imei;
-    case 'last': return new Date(r.received_at).getTime();
+    case 'status': return (r.received_at && isOnline(r) ? 0 : 1e9) + age;
+    case 'machine': return r.serial_no || r.label || '~' + (r.imei || r.data_imei);
+    case 'imei': return r.imei || r.data_imei;
+    case 'last': return r.received_at ? new Date(r.received_at).getTime() : null;
     case 'fw': return FWMAP[r.imei] ? FWMAP[r.imei].fw_num : null;
     case 'scenario': return r.scenario;
     case 'alarms': return (r.alarms || []).length;
   }
-  const v = r[k]; return v == null || v === -999 ? null : Number(v);
+  const v = r[k]; return v == null || v <= -99 ? null : Number(v);
 }
 async function loadList(){
-  try { machinesCache = (await api('machines')).rows; }
+  try { machinesCache = (await api('machines', { include_inactive: $('mInact').checked })).rows; }
   catch(e){ $('machineRows').innerHTML = `<tr><td colspan="9" class="err">${esc(e.message)}</td></tr>`; return; }
   try { FWMAP = {}; (await api('fw_status')).rows.forEach(r => FWMAP[r.imei] = r); } catch(e){}
   if (canSvc()){ try { if (!FW_FILES_AT || Date.now() - FW_FILES_AT > 300e3){ FW_ALL = (await api('fw_list', { board:'main' })).rows; FW_FILES_AT = Date.now(); }
@@ -1216,23 +1271,28 @@ function renderList(){
   const cols = listCols(), q = $('mSearch').value;
   $('machineHead').innerHTML = headHtml('live', cols); wireHead($('machineHead'), 'live', renderList);
   const tb = $('machineRows');
-  const rows = sortRows(machinesCache.filter(r => findText(q, r.serial_no, r.label, r.imei)), 'live', liveKey);
-  $('listCount').textContent = q ? `${rows.length} of ${machinesCache.length}` : `${machinesCache.length} machine${machinesCache.length === 1 ? '' : 's'}`;
-  if (!rows.length){ tb.innerHTML = `<tr><td colspan="${cols.length}" class="mute">${machinesCache.length ? 'No machine matches the search.' : 'No machines for this login yet.'}</td></tr>`; return; }
-  tb.innerHTML = rows.map(r => {
+  const all = sortRows(machinesCache.filter(r => findText(q, r.serial_no, r.label, r.imei, r.data_imei, r.controller_id)), 'live', liveKey);
+  const pg = pageOf('live', all); drawPager($('livePager'), 'live', pg, renderList);
+  $('listCount').textContent = q ? `${all.length} of ${machinesCache.length}` : `${machinesCache.length} machine${machinesCache.length === 1 ? '' : 's'}`;
+  if (!all.length){ tb.innerHTML = `<tr><td colspan="${cols.length}" class="mute">${machinesCache.length ? 'No machine matches the search.' : 'No machines for this login yet.'}</td></tr>`; return; }
+  tb.innerHTML = pg.rows.map(r => {
     const fv = FWMAP[r.imei], fn = fv && fv.fw_num, nw = fv && FW_NEWEST && FW_NEWEST[fv.fw_line];
-    let t = `<td>${statusHtml(r)}</td><td>${r.serial_no ? `<b>${esc(r.serial_no)}</b>${r.label ? ' · ' + esc(r.label) : ''}` : (r.label ? esc(r.label) : '<span class="mute">no machine</span>')}</td><td class="mute" style="font-size:12px">${esc(r.imei)}</td><td title="${fmtTs(r.received_at)}">${ago(r.received_at)}</td>`
+    const st = r.received_at ? statusHtml(r) : '<span class="mute">no data yet</span>';
+    let t = `<td>${st}${r.inactive ? ' <span class="tag">inactive</span>' : ''}</td><td>${r.serial_no ? `<b>${esc(r.serial_no)}</b>${r.label ? ' · ' + esc(r.label) : ''}` : '<span class="amber">no machine</span>'}</td>`
+      + `<td class="mute" style="font-size:12px">${r.imei ? esc(r.imei) : (r.serial_no ? 'no modem' : esc(r.data_imei || ''))}</td><td>${r.received_at ? `<span title="${fmtTs(r.received_at)}">${ago(r.received_at)}</span>` : '–'}</td>`
       + `<td title="${esc(fv && fv.fw || '')}">${fn ? `<span${nw && fn < nw ? ' class="amber" title="Newer ' + esc(fv.fw_line) + ' firmware ' + nw + ' is available"' : ''}>${fn}</span>${fv.fw_line ? ` <span class="mute" style="font-size:11px">${esc(fv.fw_line)}</span>` : ''}` : '<span class="mute">–</span>'}</td>`;
-    if (has('temps')) t += [1,2,3,4,5].map(n=>`<td>${num(r['temp'+n])}</td>`).join('');
-    if (has('power')) t += `<td>${num(r.dc1)}</td><td>${num(r.dc2)}</td>`;
-    if (has('pressure')) t += [1,2,3].map(n => { const v = r['pres'+n], s = (r.pres_status||[])[n-1]; return `<td${s===2?' style="color:#dc2626" title="fault"':''}>${v != null ? Number(v).toFixed(1) : '--'}</td>`; }).join('');
-    if (has('settings')) t += `<td>${esc(r.scenario)}</td>`;
-    if (has('alarms')) t += `<td>${alarmHtml(r.alarms)}</td>`;
-    return `<tr class="click" data-imei="${esc(r.imei)}">${t}</tr>`;
+    const v = x => x == null ? '–' : Number(x) <= -99 ? '<span class="amber">fail</span>' : Number(x).toFixed(1);
+    if (has('temps')) t += [1,2,3,4,5].map(n=>`<td>${v(r['temp'+n])}</td>`).join('');
+    if (has('power')) t += `<td>${v(r.dc1)}</td><td>${v(r.dc2)}</td>`;
+    if (has('pressure')) t += [1,2,3].map(n => { const x = r['pres'+n], s = (r.pres_status||[])[n-1]; return `<td${s===2?' style="color:#dc2626" title="fault"':''}>${x != null ? Number(x).toFixed(1) : '--'}</td>`; }).join('');
+    if (has('settings')) t += `<td>${esc(r.scenario || '')}</td>`;
+    if (has('alarms')) t += `<td>${r.received_at ? alarmHtml(r.alarms) : ''}</td>`;
+    return `<tr class="click${r.inactive ? ' inact' : ''}" data-k="${esc(pageKey(r))}">${t}</tr>`;
   }).join('');
-  tb.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openMachine(tr.dataset.imei));
+  tb.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openMachine(tr.dataset.k));
 }
-$('mSearch').oninput = renderList;
+$('mSearch').oninput = () => { PAGES.live.n = 0; renderList(); };
+$('mInact').onchange = loadList;
 
 function showList(view){
   closeCtl(); SUB = 'overview';
@@ -1265,18 +1325,15 @@ $('alertPill').onclick = () => { showTab('machines'); showList('alarms'); };
 
 // ---- Alarms: every alarm, offline period and restart of every machine in a time range ----
 const ALARM_TXT = { low_batt:'Low battery', pressure:'Pressure (DI)', voltage:'Voltage (DI)', s_room:'Sensor fail: room', s_evap:'Sensor fail: evaporator', s_evap_in:'Sensor fail: evaporator inlet',
-  s_tank:'Sensor fail: tank', s_disch:'Sensor fail: discharge', hitemp:'High discharge temperature' };
+  s_tank:'Sensor fail: tank', s_disch:'Sensor fail: discharge', hitemp:'High discharge temperature', high_temp:'High discharge temperature' };
 const OFF_TXT = { no_data:'No data (controller kept running)', controller_off:'Controller switched off', restarted:'No data, then restarted', no_data_now:'No data now' };
 const KIND_TXT = { alarm:'Alarm', offline:'Offline', reboot:'Restart' };
-let AL = { rows: [], sel: new Set(), can: false, from: null, to: null };
+let AL = { rows: [], view: [], sel: new Set(), can: false, canDel: false };
 const alWhat = a => a.kind === 'alarm' ? (ALARM_TXT[a.code] || a.code) : a.kind === 'offline' ? (OFF_TXT[a.info?.cause] || 'No data') : 'Restart: ' + rstText(a.code);
 const alEnd = a => a.end_ts ? new Date(a.end_ts).getTime() : (a.kind === 'reboot' ? new Date(a.start_ts).getTime() : Date.now());
 const fmtSpan = s => { s = Math.max(0, Math.round(s)); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`; };
-function mLabel(imei){
-  const m = machinesCache.find(r => r.imei === imei);
-  if (m && (m.serial_no || m.label)) return [m.serial_no, m.label].filter(Boolean).join(' · ');
-  const l = MADM && MADM.links.find(x => x.imei === imei && !x.to_ts); return l ? l.serial_no : '';
-}
+function snLabel(sn){ const m = machinesCache.find(r => r.serial_no === sn) || (MADM && MADM.machines.find(x => x.serial_no === sn)); return sn + (m && m.label ? ' · ' + m.label : ''); }
+const alMachine = a => a.machine_sn ? snLabel(a.machine_sn) : '';
 function alRange(days){
   const to = new Date(), from = new Date(to - days * 86400e3);
   $('alFrom').value = toLocalInput(from); $('alTo').value = toLocalInput(to);
@@ -1288,165 +1345,275 @@ async function loadAlarms(){
   if (isNaN(from) || isNaN(to) || from >= to){ $('alSummary').textContent = 'Pick a valid From and To.'; return; }
   if (to - from > 92 * 86400e3){ $('alSummary').textContent = 'Pick at most 92 days.'; return; }
   $('alSummary').textContent = 'Loading…';
-  if (!machinesCache.length){ try { machinesCache = (await api('machines')).rows; } catch(e){} }
+  if (!machinesCache.length){ try { machinesCache = (await api('machines', { include_inactive: true })).rows; } catch(e){} }
   try {
-    const r = await api('alerts', { from: from.toISOString(), to: to.toISOString(), status: $('alStatus').value, kind: $('alKind').value });
-    AL = { rows: r.rows, sel: new Set(), can: r.can_close, truncated: r.truncated };
-  } catch(e){ $('alRows').innerHTML = `<tr><td colspan="11" class="err">${esc(e.message)}</td></tr>`; $('alSummary').textContent = ''; return; }
-  renderAlarms(); loadAlertCount();
+    const r = await api('alerts', { from: from.toISOString(), to: to.toISOString(), status: $('alStatus').value, kind: $('alKind').value, include_inactive: $('alInact').checked });
+    AL = { rows: r.rows, view: [], sel: new Set(), can: r.can_close, canDel: r.can_delete, truncated: r.truncated };
+  } catch(e){ $('alRows').innerHTML = `<tr><td colspan="7" class="err">${esc(e.message)}</td></tr>`; $('alSummary').textContent = ''; return; }
+  PAGES.alarms.n = 0; renderAlarms(); loadAlertCount();
 }
 function alKey(a, k){
   switch (k){
-    case 'status': return a.status; case 'machine': return mLabel(a.imei) || '~' + a.imei; case 'kind': return a.kind; case 'what': return alWhat(a);
-    case 'start': return new Date(a.start_ts).getTime(); case 'end': return a.end_ts ? new Date(a.end_ts).getTime() : Infinity;
-    case 'dur': return alEnd(a) - new Date(a.start_ts).getTime(); case 'closed': return a.closed_at ? new Date(a.closed_at).getTime() : null;
+    case 'status': return a.status; case 'machine': return a.machine_sn || '~' + a.imei; case 'what': return KIND_TXT[a.kind] + alWhat(a);
+    case 'start': return new Date(a.start_ts).getTime(); case 'dur': return alEnd(a) - new Date(a.start_ts).getTime();
   }
 }
+const tval = v => v == null ? '–' : Number(v) <= -99 ? 'fail' : Number(v).toFixed(1);
 function alValues(a){
   const i = a.info || {}, p = [];
   if (i.scenario) p.push(esc(i.scenario));
-  const t = [1,2,3,4,5].map(n => i['temp' + n]); if (t.some(v => v != null)) p.push('T ' + t.map(v => v == null || v === -999 ? '–' : Number(v).toFixed(1)).join(' / ') + ' °C');
+  const t = [1,2,3,4,5].map(n => i['temp' + n]); if (t.some(v => v != null)) p.push('T ' + t.map(tval).join(' / ') + ' °C');
   if (i.dc2 != null) p.push(`DC2 ${Number(i.dc2).toFixed(1)} V`);
   const pr = [1,2,3].map(n => i['pres' + n]); if (pr.some(v => v != null)) p.push('P ' + pr.map(v => v == null ? '–' : Number(v).toFixed(1)).join(' / ') + ' bar');
-  if (i.rsrp != null) p.push(`RSRP ${i.rsrp}`);
-  if (i.fw) p.push('firmware ' + esc(i.fw)); if (i.uptime_s != null) p.push('was running ' + fmtSpan(i.uptime_s));
+  if (i.rsrp != null) p.push(`signal ${i.rsrp} dBm`);
+  if (i.fw) p.push(esc(i.fw)); if (i.uptime_s != null) p.push('had run ' + fmtSpan(i.uptime_s));
   return p.join(' · ') || '<span class="mute">–</span>';
 }
 function renderAlarms(){
   const q = $('alSearch').value;
-  const rows = sortRows(AL.rows.filter(a => findText(q, mLabel(a.imei), a.imei, alWhat(a), a.code, a.note)), 'alarms', alKey);
-  const cols = [[AL.can ? '<input type="checkbox" id="alAll" title="Select all shown">' : '', null], ['Status','status'], ['Machine','machine'], ['Type','kind'], ['What','what'], ['Started','start'], ['Ended','end'], ['Length','dur'], ['Values when it started', null], ['Closed','closed'], ['', null]];
+  AL.view = sortRows(AL.rows.filter(a => findText(q, alMachine(a), a.machine_sn, a.imei, alWhat(a), a.code, a.note)), 'alarms', alKey);
+  const pg = pageOf('alarms', AL.view); drawPager($('alPager'), 'alarms', pg, renderAlarms);
+  const cols = [[AL.can ? '<input type="checkbox" id="alAll" title="Select this page">' : '', null], ['Machine','machine'], ['What','what'], ['When','start'], ['Length','dur'], ['Values when it started', null], ['Status','status'], ['', null]];
   $('alHead').innerHTML = headHtml('alarms', cols); wireHead($('alHead'), 'alarms', renderAlarms);
   const open = AL.rows.filter(a => a.status === 'open').length, byK = k => AL.rows.filter(a => a.kind === k).length;
-  $('alSummary').textContent = `${AL.rows.length} in range${AL.truncated ? ' (first 3000)' : ''} · ${open} open · ${byK('alarm')} alarms, ${byK('offline')} offline, ${byK('reboot')} restarts` + (q ? ` · ${rows.length} match the search` : '');
-  $('alRows').innerHTML = rows.length ? rows.map(a => {
+  $('alSummary').textContent = `${AL.rows.length} in range${AL.truncated ? ' (first 20,000)' : ''} · ${open} open · ${byK('alarm')} alarms, ${byK('offline')} offline, ${byK('reboot')} restarts` + (q ? ` · ${AL.view.length} match` : '');
+  $('alRows').innerHTML = pg.rows.length ? pg.rows.map(a => {
     const running = !a.end_ts && a.kind !== 'reboot';
-    return `<tr data-id="${a.id}" class="${a.status === 'open' ? 'alopen' : 'alclosed'}">
+    const when = `${fmtTs(a.start_ts)}${a.kind === 'reboot' ? '' : running ? ' → <b style="color:var(--bad)">still running</b>' : ' → ' + fmtTs(a.end_ts)}`;
+    return `<tr class="${a.status === 'open' ? 'alopen' : 'alclosed'}">
       <td>${AL.can ? `<input type="checkbox" data-sel="${a.id}" ${AL.sel.has(a.id) ? 'checked' : ''}>` : ''}</td>
-      <td>${a.status === 'open' ? '<span class="tag bad">open</span>' : '<span class="tag">closed</span>'}</td>
-      <td><b>${esc(mLabel(a.imei) || '–')}</b><br><span class="mute" style="font-size:11px">${esc(a.imei)}</span></td>
-      <td>${KIND_TXT[a.kind]}</td><td style="white-space:normal">${esc(alWhat(a))}</td>
-      <td>${fmtTs(a.start_ts)}</td><td>${a.kind === 'reboot' ? '<span class="mute">–</span>' : running ? '<b style="color:var(--bad)">still running</b>' : fmtTs(a.end_ts)}</td>
-      <td>${a.kind === 'reboot' ? '<span class="mute">–</span>' : fmtSpan((alEnd(a) - new Date(a.start_ts)) / 1000)}</td>
+      <td><b>${esc(alMachine(a)) || '<span class="amber">no machine</span>'}</b><div class="mute" style="font-size:11px">modem ${esc(a.imei)}</div></td>
+      <td><span class="tag k-${a.kind}">${KIND_TXT[a.kind]}</span> ${esc(alWhat(a))}</td>
+      <td style="white-space:normal">${when}</td>
+      <td>${a.kind === 'reboot' ? '–' : fmtSpan((alEnd(a) - new Date(a.start_ts)) / 1000)}</td>
       <td style="white-space:normal;font-size:12px">${alValues(a)}</td>
-      <td style="white-space:normal;font-size:12px">${a.status === 'closed' ? `${esc((a.closed_by || '').split('@')[0])} · ${fmtT(a.closed_at)}${a.note ? '<br><i>' + esc(a.note) + '</i>' : ''}` : (a.note ? '<i>' + esc(a.note) + '</i>' : '')}</td>
-      <td><button class="tg" data-graph="${a.id}">Graph</button>${AL.can ? ` <button class="tg" data-one="${a.id}">${a.status === 'open' ? 'Close' : 'Reopen'}</button>` : ''}</td></tr>`;
-  }).join('') : `<tr><td colspan="11" class="mute">Nothing in this range${q ? ' for this search' : ''}.</td></tr>`;
-  const sync = () => { $('alSelN').textContent = AL.sel.size; $('alBulk').classList.toggle('hidden', !AL.sel.size); };
-  $('alRows').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { const id = Number(c.dataset.sel); c.checked ? AL.sel.add(id) : AL.sel.delete(id); sync(); });
-  if ($('alAll')) $('alAll').onchange = e => { rows.forEach(a => e.target.checked ? AL.sel.add(a.id) : AL.sel.delete(a.id)); renderAlarms(); };
-  $('alRows').querySelectorAll('[data-one]').forEach(b => b.onclick = () => { const a = AL.rows.find(x => x.id === Number(b.dataset.one)); setAlerts([a.id], a.status === 'open' ? 'closed' : 'open'); });
+      <td style="white-space:normal;font-size:12px">${a.status === 'open' ? '<span class="tag bad">open</span>' : `<span class="tag">closed</span> ${esc((a.closed_by || '').split('@')[0])} · ${fmtT(a.closed_at)}`}${a.note ? '<div><i>' + esc(a.note) + '</i></div>' : ''}</td>
+      <td style="white-space:nowrap"><button class="tg" data-graph="${a.id}">Graph</button>${AL.can ? ` <button class="tg" data-one="${a.id}">${a.status === 'open' ? 'Close' : 'Reopen'}</button>` : ''}</td></tr>`;
+  }).join('') : `<tr><td colspan="8" class="mute">Nothing in this range${q ? ' for this search' : ''}.</td></tr>`;
+  $('alRows').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { const id = Number(c.dataset.sel); c.checked ? AL.sel.add(id) : AL.sel.delete(id); alSync(pg); });
+  if ($('alAll')){ $('alAll').checked = pg.rows.length > 0 && pg.rows.every(a => AL.sel.has(a.id)); $('alAll').onchange = e => { pg.rows.forEach(a => e.target.checked ? AL.sel.add(a.id) : AL.sel.delete(a.id)); renderAlarms(); }; }
+  $('alRows').querySelectorAll('[data-one]').forEach(b => b.onclick = () => { const a = AL.rows.find(x => x.id === Number(b.dataset.one)); setAlerts([a.id], a.status === 'open' ? 'close' : 'open'); });
   $('alRows').querySelectorAll('[data-graph]').forEach(b => b.onclick = () => graphAt(AL.rows.find(x => x.id === Number(b.dataset.graph))));
-  sync();
+  alSync(pg);
 }
-async function setAlerts(ids, status){
+// select this page, then "select all N that match" (Gmail-style)
+function alSync(pg){
+  const n = AL.sel.size, pageAll = pg.rows.length > 0 && pg.rows.every(a => AL.sel.has(a.id)), allAll = AL.view.length > 0 && AL.view.every(a => AL.sel.has(a.id));
+  $('alSelN').textContent = n; $('alBulk').classList.toggle('hidden', !n); $('alDelete').classList.toggle('hidden', !AL.canDel);
+  $('alSelAll').innerHTML = allAll && AL.view.length > pg.rows.length ? `All ${AL.view.length} that match are selected. <a href="#" id="alSelNone">Clear selection</a>`
+    : pageAll && AL.view.length > pg.rows.length ? `All ${pg.rows.length} on this page are selected. <a href="#" id="alSelEvery">Select all ${AL.view.length} that match</a>` : '';
+  if ($('alSelEvery')) $('alSelEvery').onclick = e => { e.preventDefault(); AL.view.forEach(a => AL.sel.add(a.id)); renderAlarms(); };
+  if ($('alSelNone')) $('alSelNone').onclick = e => { e.preventDefault(); AL.sel.clear(); renderAlarms(); };
+}
+async function setAlerts(ids, action){
+  if (action === 'delete' && !confirm(`Delete ${ids.length} alert${ids.length === 1 ? '' : 's'}? This cannot be undone. (The machine data stays.)`)) return;
   try {
-    const r = await api('alert_set', { ids, status, note: $('alNote').value });
-    $('alNote').value = ''; $('alSummary').textContent = `${r.changed} ${status === 'closed' ? 'closed' : 'reopened'}.`;
-    await loadAlarms();
+    const r = await api('alert_set', { ids, action, note: $('alNote').value });
+    $('alNote').value = ''; await loadAlarms();
+    $('alSummary').textContent = `${r.changed} ${action === 'close' ? 'closed' : action === 'open' ? 'reopened' : 'deleted'}. ` + $('alSummary').textContent;
   } catch(e){ $('alSummary').textContent = e.message; }
 }
 async function graphAt(a){
   const s = new Date(a.start_ts).getTime(), e = alEnd(a);
   const from = new Date(s - 3600e3), to = new Date(Math.min(Math.max(e + 3600e3, s + 2 * 3600e3), Date.now() + 60e3, s + 31 * 86400e3 - 3600e3));
-  await openMachine(a.imei);
+  const m = a.machine_sn && machinesCache.find(r => r.serial_no === a.machine_sn);
+  await openMachine(m ? pageKey(m) : (a.machine_sn || a.imei));
   $('fromIn').value = toLocalInput(from); $('toIn').value = toLocalInput(to); $('customBtn').click();
 }
 document.querySelectorAll('.arng').forEach(b => b.onclick = () => { alRange(Number(b.dataset.d)); loadAlarms(); });
 $('alShow').onclick = () => { document.querySelectorAll('.arng').forEach(b => b.classList.remove('on')); loadAlarms(); };
-$('alStatus').onchange = loadAlarms; $('alKind').onchange = loadAlarms; $('alSearch').oninput = renderAlarms;
-$('alClose').onclick = () => setAlerts([...AL.sel], 'closed');
+$('alStatus').onchange = loadAlarms; $('alKind').onchange = loadAlarms; $('alInact').onchange = loadAlarms;
+$('alSearch').oninput = () => { PAGES.alarms.n = 0; renderAlarms(); };
+$('alClose').onclick = () => setAlerts([...AL.sel], 'close');
 $('alReopen').onclick = () => setAlerts([...AL.sel], 'open');
+$('alDelete').onclick = () => setAlerts([...AL.sel], 'delete');
 
-// ---- Manage (admin / service): every machine, its modem, product and firmware, and what needs doing ----
-let MG = { rows: [] };
+// ---- Manage (admin / service): machines, controllers and modems, each with its history and an Active switch ----
+let MG = { kind: 'machines', rows: [], open: null }, MG_FW = {}, MG_NEW = {};
+const shortId = id => id && id.startsWith('IMEI-') ? 'via modem …' + id.slice(-4) : (id || '').length > 12 ? id.slice(0, 6) + '…' + id.slice(-4) : id;
+const ctlName = c => c ? (c.label ? c.label + ' (' + shortId(c.id) + ')' : shortId(c.id)) : '';
+const curFit = ctl => MADM.fits.find(f => f.controller_id === ctl && !f.to_ts);
+const curPair = by => MADM.pairs.find(p => (by.imei ? p.imei === by.imei : p.controller_id === by.ctl) && !p.to_ts);
 async function loadManage(fresh){
   $('mgSummary').textContent = 'Loading…';
   try {
     const [m, st, fl] = await Promise.all([fresh || !MADM ? api('machines_admin') : Promise.resolve(MADM), api('fw_status'), api('fw_list', {})]);
     MADM = m; MADM_AT = Date.now();
-    const fw = {}; st.rows.forEach(r => fw[r.imei] = r);
-    const newest = {}; fl.rows.filter(f => f.status === 'ready').forEach(f => { const k = f.line + '|' + f.board; newest[k] = Math.max(newest[k] || 0, f.build); });
-    const live = MADM.links.filter(l => !l.to_ts), li = new Set(live.map(l => l.imei));
-    const dev = imei => MADM.devices.find(d => d.imei === imei) || {};
-    const rows = MADM.machines.map(mc => {
-      const imei = (live.find(l => l.serial_no === mc.serial_no) || {}).imei || null, f = imei ? fw[imei] || {} : {};
-      const line = mc.fw_line, nm = newest[(line || '') + '|main'], nu = newest[(line || '') + '|ui'];
+    MG_FW = {}; st.rows.forEach(r => MG_FW[r.imei] = r);
+    MG_NEW = {}; fl.rows.filter(f => f.status === 'ready').forEach(f => { const k = f.line + '|' + f.board; MG_NEW[k] = Math.max(MG_NEW[k] || 0, f.build); });
+  } catch(e){ $('mgRows').innerHTML = `<tr><td colspan="9" class="err">${esc(e.message)}</td></tr>`; $('mgSummary').textContent = ''; return; }
+  buildManageRows(); renderManage();
+}
+function buildManageRows(){
+  const dev = imei => MADM.devices.find(d => d.imei === imei) || {};
+  const ctlById = id => MADM.controllers.find(c => c.id === id);
+  if (MG.kind === 'machines'){
+    MG.rows = MADM.machines.map(mc => {
+      const fit = MADM.fits.find(f => f.serial_no === mc.serial_no && !f.to_ts), ctl = fit && ctlById(fit.controller_id);
+      const pair = fit && curPair({ ctl: fit.controller_id }), imei = pair && pair.imei, f = imei ? MG_FW[imei] || {} : {};
+      const line = mc.fw_line, nm = MG_NEW[(line || '') + '|main'], nu = MG_NEW[(line || '') + '|ui'];
       const needs = [];
-      if (!imei) needs.push('no modem linked');
+      if (!fit) needs.push('no controller fitted');
+      else if (!imei) needs.push('controller has no modem');
       if (!line) needs.push('product not set');
+      if (ctl && ctl.last_sn && ctl.last_sn !== mc.serial_no) needs.push('controller says ' + ctl.last_sn);
       if (nm && f.fw_num && f.fw_num < nm) needs.push('main update ' + nm);
       if (nu && f.ui_fw != null && Number(f.ui_fw) < nu) needs.push('UI update ' + nu);
-      return { serial: mc.serial_no, label: mc.label, imei, line, fw: f.fw, fw_num: f.fw_num, ui: f.ui_fw, nm, nu, seen: imei ? dev(imei).last_seen : null, upd: f.fw_cmd_id ? f : null, needs, m: mc };
+      return { t: 'm', id: mc.serial_no, active: mc.active !== false, name: mc.label, line, ctl, fit, imei, f, nm, nu, seen: imei ? dev(imei).last_seen : null, needs, m: mc };
     });
-    MADM.devices.filter(d => !li.has(d.imei)).forEach(d => { const f = fw[d.imei] || {};
-      rows.push({ serial: null, label: d.label, imei: d.imei, line: null, fw: f.fw, fw_num: f.fw_num, ui: f.ui_fw, seen: d.last_seen, needs: ['modem not linked to a machine'] }); });
-    MG.rows = rows;
-  } catch(e){ $('mgRows').innerHTML = `<tr><td colspan="9" class="err">${esc(e.message)}</td></tr>`; $('mgSummary').textContent = ''; return; }
-  renderManage();
+  } else if (MG.kind === 'controllers'){
+    MG.rows = MADM.controllers.map(c => {
+      const fit = curFit(c.id), pair = curPair({ ctl: c.id }), needs = [];
+      if (!fit) needs.push('not in a machine');
+      if (c.kind === 'modem_based') needs.push('no chip ID yet');
+      if (fit && c.last_sn && c.last_sn !== fit.serial_no) needs.push('stores serial ' + c.last_sn);
+      return { t: 'c', id: c.id, active: c.active !== false, name: c.label, c, fit, imei: pair && pair.imei, pair, seen: c.last_seen, needs };
+    });
+  } else {
+    MG.rows = MADM.devices.map(d => {
+      const pair = curPair({ imei: d.imei }), fit = pair && curFit(pair.controller_id), needs = [];
+      if (!fit) needs.push('on no machine');
+      return { t: 'd', id: d.imei, active: d.active !== false, d, pair, fit, ctl: pair && ctlById(pair.controller_id), seen: d.last_seen, needs };
+    });
+  }
 }
 function mgKey(r, k){
-  return { machine: r.serial || '~' + r.imei, name: r.label, imei: r.imei, product: r.line, main: r.fw_num, ui: r.ui == null ? null : Number(r.ui),
-           last: r.seen ? new Date(r.seen).getTime() : null, needs: r.needs.length }[k];
+  return { id: r.id, name: r.name || (r.fit && r.fit.serial_no), machine: r.fit ? r.fit.serial_no : r.id, ctl: r.ctl ? r.ctl.id : r.pair ? r.pair.controller_id : null,
+           imei: r.imei || (r.t === 'd' ? r.id : null), product: r.line, main: r.f && r.f.fw_num, seen: r.seen ? new Date(r.seen).getTime() : null, needs: r.needs.length, active: r.active ? 1 : 0 }[k];
 }
 function renderManage(){
-  const q = $('mgSearch').value, only = $('mgNeeds').checked;
-  const rows = sortRows(MG.rows.filter(r => (!only || r.needs.length) && findText(q, r.serial, r.label, r.imei, r.line)), 'manage', mgKey);
-  const cols = [['Machine','machine'], ['Name','name'], ['Modem (IMEI)','imei'], ['Product','product'], ['Main board','main'], ['UI board','ui'], ['Newest file', null], ['Last message','last'], ['Needs','needs'], ['', null]];
+  const q = $('mgSearch').value, only = $('mgNeeds').checked, act = $('mgActive').value;
+  const all = sortRows(MG.rows.filter(r => (act === 'all' || (act === 'active') === r.active) && (!only || r.needs.length)
+    && findText(q, r.id, r.name, r.imei, r.line, r.fit && r.fit.serial_no, r.ctl && r.ctl.id, r.ctl && r.ctl.label, r.c && r.c.label)), 'manage', mgKey);
+  const pg = pageOf('manage', all); drawPager($('mgPager'), 'manage', pg, renderManage);
+  const K = MG.kind;
+  const cols = K === 'machines' ? [['Machine','id'], ['Name','name'], ['Controller','ctl'], ['Modem','imei'], ['Product','product'], ['Main · UI board','main'], ['Last message','seen'], ['Needs','needs'], ['', null]]
+    : K === 'controllers' ? [['Controller','id'], ['Name','name'], ['In machine','machine'], ['Modem now','imei'], ['Firmware', null], ['Last boot','seen'], ['Needs','needs'], ['', null]]
+    : [['Modem (IMEI)','id'], ['Controller now','ctl'], ['Machine','machine'], ['Last message','seen'], ['Needs','needs'], ['', null]];
   $('mgHead').innerHTML = headHtml('manage', cols); wireHead($('mgHead'), 'manage', renderManage);
-  const n = MG.rows.filter(r => r.needs.length).length;
-  $('mgSummary').textContent = `${MG.rows.length} rows · ${n} need something` + (q || only ? ` · ${rows.length} shown` : '');
-  $('mgBadge').textContent = n; $('mgBadge').classList.toggle('hidden', !n);
-  $('mgRows').innerHTML = rows.length ? rows.map((r, i) => `<tr class="click" data-i="${MG.rows.indexOf(r)}">
-    <td>${r.serial ? `<b>${esc(r.serial)}</b>` : '<span class="amber">no machine</span>'}</td><td>${esc(r.label || '')}</td>
-    <td class="mute" style="font-size:12px">${r.imei ? esc(r.imei) : '–'}</td><td>${r.line ? esc(r.line) : (r.serial ? '<span class="amber">not set</span>' : '–')}</td>
-    <td${r.needs.some(x => x.startsWith('main')) ? ' class="amber"' : ''}>${r.fw ? esc(r.fw) + ' <span class="mute">(' + (r.fw_num ?? '?') + ')</span>' : '–'}</td>
-    <td${r.needs.some(x => x.startsWith('UI')) ? ' class="amber"' : ''}>${r.ui ?? '–'}</td>
-    <td>${r.nm ? 'main ' + r.nm : ''}${r.nu ? (r.nm ? ' · ' : '') + 'UI ' + r.nu : ''}${!r.nm && !r.nu ? '<span class="mute">–</span>' : ''}</td>
-    <td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td>
-    <td style="white-space:normal">${r.needs.map(x => `<span class="chip">${esc(x)}</span>`).join('') || '<span class="chip ok">OK</span>'}</td>
-    <td>${!r.serial ? `<button class="tg" data-new="${esc(r.imei)}">Create machine</button>` : ''}</td></tr>`).join('')
-    : `<tr><td colspan="10" class="mute">${only ? 'Nothing needs doing.' : 'No machines.'}</td></tr>`;
-  $('mgRows').querySelectorAll('tr.click').forEach(tr => tr.onclick = e => {
-    if (e.target.closest('button')) return;
-    const r = MG.rows[Number(tr.dataset.i)];
-    if (r.imei) openMachine(r.imei, 'setup'); else editorInList(r.m, null);
-  });
-  $('mgRows').querySelectorAll('[data-new]').forEach(b => b.onclick = () => editorInList(null, b.dataset.new));
+  const n = MG.rows.filter(r => r.active && r.needs.length).length;
+  $('mgSummary').textContent = `${MG.rows.length} ${K} · ${MG.rows.filter(r => !r.active).length} inactive · ${n} need something`;
+  if (K === 'machines'){ $('mgBadge').textContent = n; $('mgBadge').classList.toggle('hidden', !n); }
+  const since = (fit) => fit ? `<div class="mute" style="font-size:11px">since ${fmtT(fit.from_ts)}</div>` : '';
+  const needsHtml = r => r.needs.map(x => `<span class="chip">${esc(x)}</span>`).join('') || '<span class="chip ok">OK</span>';
+  const inact = r => r.active ? '' : ' <span class="tag">inactive</span>';
+  $('mgRows').innerHTML = pg.rows.length ? pg.rows.map(r => {
+    const i = MG.rows.indexOf(r);
+    let h;
+    if (K === 'machines') h = `<td><b>${esc(r.id)}</b>${inact(r)}</td><td>${esc(r.name || '')}</td><td>${r.ctl ? esc(ctlName(r.ctl)) + since(r.fit) : '<span class="amber">none</span>'}</td>
+      <td class="mute" style="font-size:12px">${r.imei ? esc(r.imei) : '–'}</td><td>${r.line ? esc(r.line) : '<span class="amber">not set</span>'}</td>
+      <td>${r.f.fw ? `<span${r.needs.some(x => x.startsWith('main')) ? ' class="amber"' : ''}>${r.f.fw_num ?? '?'}</span> · <span${r.needs.some(x => x.startsWith('UI')) ? ' class="amber"' : ''}>${r.f.ui_fw ?? '–'}</span>` : '–'}</td>
+      <td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td><td style="white-space:normal">${needsHtml(r)}</td><td><button class="tg" data-open="${i}">Setup</button></td>`;
+    else if (K === 'controllers') h = `<td><b title="${esc(r.id)}">${esc(shortId(r.id))}</b>${r.c.kind === 'chip' ? ' <span class="tag ok">chip ID</span>' : ''}${inact(r)}</td><td>${esc(r.name || '')}</td>
+      <td>${r.fit ? '<b>' + esc(r.fit.serial_no) + '</b>' + since(r.fit) : '<span class="amber">none</span>'}</td><td class="mute" style="font-size:12px">${r.imei ? esc(r.imei) + since(r.pair) : '–'}</td>
+      <td>${esc(r.c.last_fw || '–')}</td><td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td><td style="white-space:normal">${needsHtml(r)}</td><td><button class="tg" data-more="${i}">${MG.open === r.id ? 'Close' : 'Open'}</button></td>`;
+    else h = `<td><b>${esc(r.id)}</b>${inact(r)}</td><td>${r.pair ? esc(ctlName(r.ctl) || shortId(r.pair.controller_id)) + since(r.pair) : '<span class="amber">none</span>'}</td>
+      <td>${r.fit ? '<b>' + esc(r.fit.serial_no) + '</b>' : '<span class="amber">none</span>'}</td><td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td>
+      <td style="white-space:normal">${needsHtml(r)}</td><td><button class="tg" data-more="${i}">${MG.open === r.id ? 'Close' : 'Open'}</button></td>`;
+    const more = MG.open === r.id && K !== 'machines' ? `<tr class="mgmore"><td colspan="${cols.length}">${K === 'controllers' ? ctlPanel(r) : modemPanel(r)}</td></tr>` : '';
+    return `<tr class="${r.active ? '' : 'inact'}">${h}</tr>${more}`;
+  }).join('') : `<tr><td colspan="${cols.length}" class="mute">${only ? 'Nothing needs doing.' : 'Nothing here.'}</td></tr>`;
+  $('mgRows').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const r = MG.rows[Number(b.dataset.open)]; r.imei ? openMachine(r.imei, 'setup') : openMachine(r.id, 'setup'); });
+  $('mgRows').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { const r = MG.rows[Number(b.dataset.more)]; MG.open = MG.open === r.id ? null : r.id; renderManage(); });
+  wirePanels();
 }
-$('mgSearch').oninput = renderManage; $('mgNeeds').onchange = renderManage; $('mgRefresh').onclick = () => loadManage(true);
+const histLine = (a, b, from, to, by) => `<div>${a} <b>${esc(b)}</b> · ${fmtT(from)} to ${to ? fmtT(to) : '<b>now</b>'}${by ? ` <span class="mute">(${esc(String(by).split('@')[0])})</span>` : ''}</div>`;
+function ctlPanel(r){
+  const fits = MADM.fits.filter(f => f.controller_id === r.id), pairs = MADM.pairs.filter(p => p.controller_id === r.id);
+  const opts = MADM.machines.filter(m => m.active !== false).map(m => `<option value="${esc(m.serial_no)}">${esc(m.serial_no)}${m.label ? ' · ' + esc(m.label) : ''}</option>`).join('');
+  return `<div class="panel2"><div>
+      <div class="row"><b>Fit this controller in a machine</b></div>
+      <div class="row" style="margin-top:4px"><input list="mgMachList" id="pFitSn" placeholder="Machine serial, e.g. FZ-RF-0012" style="width:220px"><datalist id="mgMachList">${opts}</datalist>
+        <span class="mute">from</span><input type="datetime-local" id="pFitFrom" value="${toLocalInput(new Date())}"><button class="primary" id="pFit" data-c="${esc(r.id)}">Fit</button>
+        ${r.fit ? `<button class="danger" id="pOut" data-c="${esc(r.id)}">Take out of ${esc(r.fit.serial_no)}</button>` : ''}</div>
+      <div class="note">Pick a past date if it was moved earlier: its data from that date moves to the new machine. The machine's serial is then written into the controller.</div>
+      <div class="row" style="margin-top:8px"><b>Name</b><input id="pLabel" value="${esc(r.c.label || '')}" placeholder="CTL-0012" style="width:140px"><input id="pNotes" value="${esc(r.c.notes || '')}" placeholder="Notes" style="flex:1"><button id="pSave" data-c="${esc(r.id)}">Save</button></div>
+      <div class="row" style="margin-top:8px">${r.active ? `<button id="pAct" data-k="controller" data-id="${esc(r.id)}" data-a="0">Deactivate</button>` : `<button class="primary" id="pAct" data-k="controller" data-id="${esc(r.id)}" data-a="1">Activate</button>`}<span id="pMsg" style="font-size:12px"></span></div>
+      <div class="mute" style="font-size:12px;margin-top:6px">Full ID: <code>${esc(r.id)}</code> · last serial it reported: ${esc(r.c.last_sn || '–')}</div>
+    </div><div style="font-size:12px"><b>Machines it was in</b>${fits.map(f => histLine('in', f.serial_no, f.from_ts, f.to_ts, f.by)).join('') || '<div class="mute">none</div>'}
+      <b style="display:block;margin-top:6px">Modems it used</b>${pairs.map(p => histLine('modem', p.imei, p.from_ts, p.to_ts)).join('') || '<div class="mute">none</div>'}</div></div>`;
+}
+function modemPanel(r){
+  const pairs = MADM.pairs.filter(p => p.imei === r.id), links = MADM.links.filter(l => l.imei === r.id);
+  return `<div class="panel2"><div>
+      <div class="row">${r.active ? `<button id="pAct" data-k="modem" data-id="${esc(r.id)}" data-a="0">Deactivate</button>` : `<button class="primary" id="pAct" data-k="modem" data-id="${esc(r.id)}" data-a="1">Activate</button>`}<span id="pMsg" style="font-size:12px"></span></div>
+      <div class="note">Inactive = hidden from lists and no alerts. Its data is still saved.</div>
+      ${ME && ME.is_admin ? `<div class="row" style="margin-top:10px"><button class="danger" id="pDelModem" data-i="${esc(r.id)}" ${r.fit ? 'disabled title="On a machine: take its controller out first"' : ''}>Delete this modem</button>
+        <label class="mute" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="pDelData"> also delete its data that belongs to no machine</label></div>
+        <div class="note">For a modem that no longer exists. Data that belongs to a machine is always kept.</div>` : ''}
+    </div><div style="font-size:12px"><b>Controllers it was on</b>${pairs.map(p => histLine('controller', shortId(p.controller_id), p.from_ts, p.to_ts)).join('') || '<div class="mute">none</div>'}
+      <b style="display:block;margin-top:6px">Machines (through its controller)</b>${links.map(l => histLine('machine', l.serial_no, l.from_ts, l.to_ts, l.linked_by)).join('') || '<div class="mute">none</div>'}</div></div>`;
+}
+function wirePanels(){
+  const msg = (t, ok) => { if ($('pMsg')){ $('pMsg').className = ok ? 'okmsg' : 'err'; $('pMsg').textContent = t; } };
+  const after = async () => { await loadManage(true); };
+  if ($('pFit')) $('pFit').onclick = async e => {
+    const sn = $('pFitSn').value.trim().toUpperCase(); if (!sn){ msg('Type the machine serial.'); return; }
+    const from = new Date($('pFitFrom').value);
+    if (!confirm(`Fit controller ${shortId(e.target.dataset.c)} in ${sn} from ${fmtT(from)}?`)) return;
+    try { const r = await api('controller_fit', { controller_id: e.target.dataset.c, serial_no: sn, from: from.toISOString() }); await after(); msg(`Fitted in ${sn}.${r.serial_cmd ? ' Serial sent to the controller.' : ''}${r.displaced ? ' ' + shortId(r.displaced) + ' was taken out of it.' : ''}`, true); }
+    catch(err){ msg(err.message); }
+  };
+  if ($('pOut')) $('pOut').onclick = async e => {
+    if (!confirm('Take this controller out of its machine now? Its data from now on belongs to no machine until it is fitted again.')) return;
+    try { await api('controller_fit', { controller_id: e.target.dataset.c, serial_no: '' }); await after(); } catch(err){ msg(err.message); }
+  };
+  if ($('pSave')) $('pSave').onclick = async e => { try { await api('controller_save', { id: e.target.dataset.c, label: $('pLabel').value, notes: $('pNotes').value }); await after(); } catch(err){ msg(err.message); } };
+  if ($('pAct')) $('pAct').onclick = async e => { const d = e.target.dataset; try { await api('set_active', { kind: d.k, id: d.id, active: d.a === '1' }); await after(); } catch(err){ msg(err.message); } };
+  if ($('pDelModem')) $('pDelModem').onclick = async e => {
+    const imei = e.target.dataset.i, wd = $('pDelData').checked;
+    if (!confirm(`Delete modem ${imei}${wd ? ' and its data that belongs to no machine' : ''}? This cannot be undone.`)) return;
+    try { const r = await api('modem_delete', { imei, with_data: wd }); MG.open = null; await after(); $('mgSummary').textContent = `Modem ${imei} deleted${wd ? ', ' + (r.result.readings || 0) + ' readings removed' : ''}.`; } catch(err){ msg(err.message); }
+  };
+}
+document.querySelectorAll('#mgKind button').forEach(b => b.onclick = () => {
+  MG.kind = b.dataset.k; MG.open = null; PAGES.manage.n = 0; SORTS.manage = { k: 'needs', d: -1 };
+  document.querySelectorAll('#mgKind button').forEach(x => x.classList.toggle('sel', x === b));
+  buildManageRows(); renderManage();
+});
+$('mgSearch').oninput = () => { PAGES.manage.n = 0; renderManage(); }; $('mgNeeds').onchange = renderManage; $('mgActive').onchange = renderManage; $('mgRefresh').onclick = () => loadManage(true);
 
 
 // ---- Machine detail ----
 async function openMachine(imei, sub){
   clearInterval(listTimer);
   closeCtl(); SUB = 'overview';
+  if (!machinesCache.find(m => m.imei === imei || m.serial_no === imei || m.data_imei === imei)) { try { machinesCache = (await api('machines', { include_inactive: true })).rows; } catch(e){} }
+  const findRow = k => machinesCache.find(m => m.imei === k) || machinesCache.find(m => m.serial_no === k) || machinesCache.find(m => !m.serial_no && m.data_imei === k);
+  { const r0 = findRow(imei); if (r0 && r0.imei && r0.imei !== imei) imei = r0.imei; }      // B045: a machine with a modem always opens by its modem
   current = { imei };
   history.replaceState(null,'','?imei='+encodeURIComponent(imei));
   $('accessView').classList.add('hidden'); $('firmwareView').classList.add('hidden'); $('listView').classList.add('hidden'); $('detailView').classList.remove('hidden');
   $('tabMachines').classList.add('on'); $('tabAccess').classList.remove('on'); $('tabFirmware').classList.remove('on');
   FWST = null; loadFwCard(imei);
   $('crumb').textContent = '/ ' + imei;
-  if (!machinesCache.find(m=>m.imei===imei)) { try { machinesCache = (await api('machines')).rows; } catch(e){} }
-  const r = machinesCache.find(m=>m.imei===imei);
+  const r = findRow(imei);
   current.latest = r;
-  $('dTitle').textContent = imei + (r && machineName(r) ? ' · ' + machineName(r) : '');
-  $('dStatus').innerHTML = r ? statusHtml(r) + ` <span class="mute">· last message ${ago(r.received_at)}</span>` : '<span class="err">no access or no data</span>';
+  $('dTitle').textContent = r && r.serial_no ? r.serial_no + (r.imei ? ' · ' + r.imei : '') + (r.label ? ' · ' + r.label : '') : imei;
+  $('dStatus').innerHTML = r && r.received_at ? statusHtml(r) + ` <span class="mute">· last message ${ago(r.received_at)}</span>` : (r ? '<span class="mute">no data yet</span>' : '<span class="err">no access or no data</span>');
+  $('dIdent').innerHTML = '';
   clearInterval(listTimer);
   listTimer = setInterval(async () => {          // keep status, "last message" and latest values fresh (every 10 s)
     if (!current || current.imei !== imei) return;
     try {
-      machinesCache = (await api('machines')).rows;
-      const n = machinesCache.find(m => m.imei === imei);
-      if (n){ current.latest = n; $('dStatus').innerHTML = statusHtml(n) + ` <span class="mute">· last message ${ago(n.received_at)}</span>`; renderLatest(n); ctlButtonUpdate(); followLive(n); }
+      machinesCache = (await api('machines', { include_inactive: true })).rows;
+      const n = findRow(imei);
+      if (n && n.received_at){ current.latest = n; $('dStatus').innerHTML = statusHtml(n) + ` <span class="mute">· last message ${ago(n.received_at)}</span>`; renderLatest(n); ctlButtonUpdate(); followLive(n); }
     } catch(e){}
   }, LIST_REFRESH_MS);
-  renderLatest(r);
+  if (r && r.received_at) renderLatest(r);
   MCFG = null; LIVE_LAST = null;
-  api('machine_cfg', { imei }).then(c => { MCFG = c; try { buildPicker(); } catch(e) {} if (CTL && CTL.imei === imei && SUB === 'setup') loadCtlSn(); if (c.serial) $('dTitle').textContent = c.serial + ' · ' + imei + (c.machine && c.machine.label ? ' · ' + c.machine.label : ''); }).catch(() => {});
+  api('machine_cfg', { imei }).then(c => { MCFG = c; try { buildPicker(); } catch(e) {} if (CTL && CTL.imei === imei && SUB === 'setup') loadCtlSn(); showIdent(c); if (c.serial) $('dTitle').textContent = c.serial + ' · ' + imei + (c.machine && c.machine.label ? ' · ' + c.machine.label : ''); }).catch(() => {});
   ctlButtonUpdate();
   setRange(24);
   showSub(sub && subAllowed()[sub] ? sub : 'overview');      // B043
+}
+// B045: which controller and modem the machine has now
+function showIdent(c){
+  if (!c || !c.serial){ $('dIdent').innerHTML = 'This modem is not on a machine: showing everything it sent.'; return; }
+  const sid = id => id && id.startsWith('IMEI-') ? 'via modem …' + id.slice(-4) : (id || '').length > 12 ? id.slice(0, 6) + '…' + id.slice(-4) : id;
+  $('dIdent').innerHTML = (c.machine && c.machine.active === false ? '<span class="tag">inactive</span> ' : '') +
+    `Controller <b>${esc(c.controller ? sid(c.controller) : 'none')}</b>${c.controller_since ? ' since ' + fmtT(c.controller_since) : ''} · modem <b>${esc(c.imei || 'none')}</b>${c.imei_since ? ' since ' + fmtT(c.imei_since) : ''} · data shown = everything this machine sent, through any controller and modem`;
 }
 // B041: when a new message arrives and the graph ends within 3 h of now, slide the window so it ends now
 // (same length) and load the new data. Not while the user is dragging, scrolling or zooming.
@@ -2058,7 +2225,7 @@ const tcName = i => `C${i} ${DEF_TC[i-1]}`;             // { imei, st:{...live s
 function canCtl(r){ return !!(ME && ME.can_control && r && r.rmode); }
 // ---- B043: machine page sub-tabs (Overview / Control / Setup) ----
 let SUB = 'overview';
-function subAllowed(){ const r = current && current.latest; return { overview: true, control: canCtl(r), setup: canSvc() }; }
+function subAllowed(){ const r = current && current.latest; return { overview: true, control: canCtl(r) && !!(r && r.imei), setup: canSvc() }; }
 function updSubTabs(){
   const a = subAllowed();
   document.querySelectorAll('#subTabs button').forEach(b => { const s = b.dataset.sub; b.classList.toggle('hidden', !a[s]); b.classList.toggle('on', s === SUB); });
@@ -2119,12 +2286,16 @@ async function openSetup(){
   const imei = CTL.imei;
   ++LOG_RUN; logMsg('', ''); showLog(null);
   FW_TRACK = null; $('fwProg').classList.add('hidden'); $('mSnState').innerHTML = '';
-  loadFwLines(); loadFwCard(imei); loadCtlSn();
+  ['ctlSnSec', 'ctlFwSec', 'ctlLogSec'].forEach(id => $(id).classList.toggle('hidden', !imei));      // B045: these need a modem
+  if (imei){ loadFwLines(); loadFwCard(imei); loadCtlSn(); }
+  $('delCard').classList.toggle('hidden', !(ME && ME.is_admin));
+  if (!$('delFrom').value){ $('delFrom').value = toLocalInput(new Date(Date.now() - 86400e3)); $('delTo').value = toLocalInput(new Date()); }
+  $('delInfo').innerHTML = ''; $('delConfirm').classList.add('hidden');
   $('mSlotSetup').appendChild($('mForm')); $('mForm').classList.remove('hidden'); $('mClose').classList.add('hidden');
   SETUP_IMEI = imei; MEDIT = null;
   try { MADM = await api('machines_admin'); MADM_AT = Date.now(); } catch(e){ $('mMsg').textContent = e.message; return; }
   if (!CTL || CTL.imei !== imei || SUB !== 'setup') return;
-  const sn = (MADM.links.find(l => l.imei === imei && !l.to_ts) || {}).serial_no;
+  const sn = (current && current.latest && current.latest.serial_no) || (imei && (MADM.links.find(l => l.imei === imei && !l.to_ts) || {}).serial_no);
   editMachine(sn ? MADM.machines.find(m => m.serial_no === sn) : null);
 }
 let CTL_PROG_T = null, PG_T = null, PG = null;
@@ -2938,12 +3109,19 @@ function editMachine(m){
   $('mMsg').className = 'err'; $('mMsg').textContent = '';
   $('mLinkBox').classList.toggle('hidden', !m);
   if (m && MADM){
-    const curImei = (MADM.links.find(l => l.serial_no === m.serial_no && !l.to_ts) || {}).imei;
-    const owner = imei => (MADM.links.find(l => l.imei === imei && !l.to_ts) || {}).serial_no;
-    $('mImei').innerHTML = '<option value="">— pick IMEI —</option>' + MADM.devices.map(d => `<option value="${esc(d.imei)}" ${d.imei===curImei?'selected':''}>${esc(d.imei)} · ${agoText(d.last_seen)}${owner(d.imei) && owner(d.imei)!==m.serial_no ? ' · now on ' + esc(owner(d.imei)) : ''}</option>`).join('');
-    const hist = MADM.links.filter(l => l.serial_no === m.serial_no);
-    if (SUB === 'setup' && CTL) loadSnState(m.serial_no, curImei);
-    $('mHist').innerHTML = hist.length ? '<b>IMEI history</b><br>' + hist.map(l => `${esc(l.imei)}: ${fmtT(l.from_ts)} to ${l.to_ts ? fmtT(l.to_ts) : 'now'} <span class="mute">(${esc((l.linked_by||'').split('@')[0])})</span>`).join('<br>') : '<span class="mute">No IMEI linked yet.</span>';
+    const fit = MADM.fits.find(f => f.serial_no === m.serial_no && !f.to_ts);
+    const pair = fit && MADM.pairs.find(p => p.controller_id === fit.controller_id && !p.to_ts);
+    const ctl = fit && MADM.controllers.find(c => c.id === fit.controller_id);
+    $('mCtlNow').innerHTML = fit ? `<b>${esc(ctlName(ctl) || shortId(fit.controller_id))}</b> since ${fmtT(fit.from_ts)} · modem ${pair ? '<b>' + esc(pair.imei) + '</b> since ' + fmtT(pair.from_ts) : '<span class="amber">none</span>'}` : '<span class="amber">No controller fitted.</span>';
+    const elsewhere = c => { const f = MADM.fits.find(x => x.controller_id === c.id && !x.to_ts); return f && f.serial_no !== m.serial_no ? f.serial_no : null; };
+    const list = MADM.controllers.filter(c => c.active !== false && (!fit || c.id !== fit.controller_id)).sort((a, b) => (elsewhere(a) ? 1 : 0) - (elsewhere(b) ? 1 : 0));
+    $('mCtlPick').innerHTML = '<option value="">— pick a controller —</option>' + list.map(c => `<option value="${esc(c.id)}">${esc(ctlName(c))}${elsewhere(c) ? ' · now in ' + esc(elsewhere(c)) : ' · not in a machine'}</option>`).join('');
+    $('mCtlFrom').value = toLocalInput(new Date());
+    $('mCtlOut').classList.toggle('hidden', !fit);
+    $('mActive').checked = m.active !== false;
+    const fits = MADM.fits.filter(f => f.serial_no === m.serial_no);
+    $('mHist').innerHTML = '<b>Controllers in this machine</b>' + (fits.map(f => histLine('controller', shortId(f.controller_id), f.from_ts, f.to_ts, f.by)).join('') || '<div class="mute">none</div>');
+    if (SUB === 'setup' && CTL && CTL.imei) loadSnState(m.serial_no, pair && pair.imei);
   }
 }
 // ---- B041: serial number inside the controller (firmware P2C9: {"c":"serial","v":"..."}, boot event "sn") ----
@@ -2981,16 +3159,51 @@ $('mSave').onclick = async () => {
     machinesCache = []; afterMachineChange();
   } catch(e){ $('mMsg').textContent = e.message; }
 };
-$('mLink').onclick = async () => {
-  const imei = $('mImei').value; if (!imei || !MEDIT) return;
-  const owner = (MADM.links.find(l => l.imei === imei && !l.to_ts) || {}).serial_no;
-  if (owner && owner !== MEDIT && !confirm(`IMEI ${imei} is now on ${owner}. Move it to ${MEDIT}? ${owner} will have no IMEI.`)) return;
-  try { await api('machine_link', { serial_no: MEDIT, imei }); await loadMachinesAdmin(); $('mMsg').className='okmsg'; $('mMsg').textContent = `Linked ${imei} to ${MEDIT}.`; machinesCache = []; afterMachineChange(); }
-  catch(e){ $('mMsg').textContent = e.message; }
+// B045: fit / take out a controller, machine active switch
+async function reopenAfterFit(){
+  await loadMachinesAdmin(); machinesCache = [];
+  if (current && SUB === 'setup' && MEDIT){
+    try { machinesCache = (await api('machines', { include_inactive: true })).rows; } catch(e){}
+    const r = machinesCache.find(x => x.serial_no === MEDIT);
+    if (r && pageKey(r) !== current.imei){ openMachine(pageKey(r), 'setup'); return; }
+  }
+  afterMachineChange();
+}
+$('mCtlFit').onclick = async () => {
+  const c = $('mCtlPick').value; if (!c || !MEDIT){ $('mMsg').className = 'err'; $('mMsg').textContent = 'Pick a controller first.'; return; }
+  const from = new Date($('mCtlFrom').value);
+  if (!confirm(`Fit controller ${shortId(c)} in ${MEDIT} from ${fmtT(from)}? Its data from that time moves to ${MEDIT}.`)) return;
+  try { const r = await api('controller_fit', { controller_id: c, serial_no: MEDIT, from: from.toISOString() });
+    $('mMsg').className = 'okmsg'; $('mMsg').textContent = `Fitted.${r.serial_cmd ? ' Serial ' + MEDIT + ' sent to the controller.' : ''}${r.displaced ? ' ' + shortId(r.displaced) + ' was taken out.' : ''}`; await reopenAfterFit(); }
+  catch(e){ $('mMsg').className = 'err'; $('mMsg').textContent = e.message; }
 };
-$('mUnlink').onclick = async () => {
-  if (!MEDIT || !confirm(`Unlink the IMEI from ${MEDIT}?`)) return;
-  try { await api('machine_link', { serial_no: MEDIT, imei: '' }); await loadMachinesAdmin(); machinesCache = []; afterMachineChange(); } catch(e){ $('mMsg').textContent = e.message; }
+$('mCtlOut').onclick = async () => {
+  const fit = MADM && MADM.fits.find(f => f.serial_no === MEDIT && !f.to_ts); if (!fit) return;
+  if (!confirm(`Take controller ${shortId(fit.controller_id)} out of ${MEDIT} now? Data it sends from now on belongs to no machine until it is fitted again.`)) return;
+  try { await api('controller_fit', { controller_id: fit.controller_id, serial_no: '' }); $('mMsg').className = 'okmsg'; $('mMsg').textContent = 'Controller taken out.'; await reopenAfterFit(); }
+  catch(e){ $('mMsg').className = 'err'; $('mMsg').textContent = e.message; }
+};
+$('mActive').onchange = async () => {
+  if (!MEDIT) return;
+  try { await api('set_active', { kind: 'machine', id: MEDIT, active: $('mActive').checked }); $('mMsg').className = 'okmsg'; $('mMsg').textContent = $('mActive').checked ? 'Machine active.' : 'Machine inactive: hidden from lists and alerts, data kept.'; await loadMachinesAdmin(); }
+  catch(e){ $('mMsg').className = 'err'; $('mMsg').textContent = e.message; }
+};
+// B045: delete data of this machine in a time range (admin): count first, then type the serial
+const delKey = () => (MCFG && MCFG.serial) || (current && current.imei);
+$('delCount').onclick = async () => {
+  const from = new Date($('delFrom').value), to = new Date($('delTo').value);
+  try { const r = (await api('data_delete', { key: delKey(), from: from.toISOString(), to: to.toISOString(), dry: true })).result;
+    $('delInfo').innerHTML = `In this range${r.machine ? ' for <b>' + esc(r.machine) + '</b>' : ''}: <b>${r.readings}</b> readings, ${r.events} boots, ${r.updates} updates, ${r.alerts} alerts.`;
+    $('delSn').textContent = r.machine || delKey(); $('delType').value = '';
+    $('delConfirm').classList.toggle('hidden', !(r.readings || r.events || r.updates || r.alerts)); }
+  catch(e){ $('delInfo').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$('delGo').onclick = async () => {
+  if ($('delType').value.trim().toUpperCase() !== $('delSn').textContent.toUpperCase()){ $('delInfo').innerHTML = '<span class="err">Type the serial exactly as shown.</span>'; return; }
+  const from = new Date($('delFrom').value), to = new Date($('delTo').value);
+  try { const r = (await api('data_delete', { key: delKey(), from: from.toISOString(), to: to.toISOString(), dry: false })).result;
+    $('delInfo').innerHTML = `<span class="okmsg">Deleted ${r.readings} readings, ${r.events} boots, ${r.updates} updates, ${r.alerts} alerts.</span>`; $('delConfirm').classList.add('hidden'); }
+  catch(e){ $('delInfo').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 };
 // after a save or link on the machine page: refresh names, title, serial and firmware cards
 function afterMachineChange(){
