@@ -229,6 +229,7 @@
   .tag.k-alarm{background:#fdecec;color:#8a1c1c}
   .tag.k-offline{background:#fff1d6;color:#a15c00}
   .tag.k-reboot{background:#e0ecff;color:#1d4ed8}
+  .tag.k-ui{background:#f3e8ff;color:#7e22ce}
   .altable{table-layout:auto}
   .altable td{padding:7px 8px}
   .altable td:nth-child(2){min-width:170px}
@@ -304,7 +305,7 @@
         </div>
         <div class="row" style="margin-top:10px">
           <select id="alStatus"><option value="all">Open and closed</option><option value="open">Open only</option><option value="closed">Closed only</option></select>
-          <select id="alKind"><option value="">All types</option><option value="alarm">Alarms</option><option value="offline">Offline / switched off</option><option value="reboot">Restarts</option></select>
+          <select id="alKind"><option value="">All types</option><option value="alarm">Alarms</option><option value="offline">Offline / switched off</option><option value="reboot">Restarts</option><option value="ui">UI board not connected</option></select>
           <input id="alSearch" type="search" placeholder="Search machine, IMEI, alarm or note" style="width:260px">
           <label class="mute" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="alInact"> Include inactive</label>
           <span class="flex1"></span><span id="alSummary" class="mute" style="font-size:13px"></span>
@@ -324,7 +325,7 @@
     <div id="vManage" class="hidden">
       <div class="card">
         <div class="row" style="margin-bottom:10px">
-          <div class="seg2" id="mgKind" style="min-width:330px"><button data-k="machines" class="sel">Machines</button><button data-k="controllers">Controllers</button><button data-k="modems">Modems</button></div>
+          <div class="seg2" id="mgKind" style="min-width:420px"><button data-k="machines" class="sel">Machines</button><button data-k="controllers">Controllers</button><button data-k="modems">Modems</button><button data-k="ui">UI boards</button></div>
           <input id="mgSearch" type="search" placeholder="Search serial, name, chip ID or IMEI" style="width:240px">
           <select id="mgActive"><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">Active and inactive</option></select>
           <label class="mute" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="mgNeeds"> Needs something only</label>
@@ -646,7 +647,7 @@
     </div>
   </section>
 
-  <p class="mute" style="text-align:center;font-size:12px">Build B045 · Freezigo IoT Dashboard</p>
+  <p class="mute" style="text-align:center;font-size:12px">Build B046 · Freezigo IoT Dashboard</p>
 </main>
 
 <script>
@@ -970,7 +971,10 @@ async function loadFwCard(imei){
     const badge = { trial: ['ok', 'Update done (new firmware started)'], rollback: ['bad', 'New firmware failed 3 starts, old firmware put back'],
       fail: ['bad', 'New firmware file was bad, nothing changed'], waiting: ['bad', 'No bootloader: flash RC_MAIN_P2C28_FULL_BL1.hex with the Nucleo'] }[st.fwu] || ['', 'Firmware OK'];
     let h = `<table class="kv"><tr><td>Product</td><td>${st.fw_line ? `<b>${esc(st.fw_line)}</b>` : '<span class="mute">not set</span>'}</td></tr><tr><td>Running</td><td><b>${esc(st.fw)}</b> (build ${st.fw_num ?? '?'}) <span class="tag ${badge[0]}">${badge[1]}</span></td></tr>`;
-    h += `<tr><td>UI board</td><td>${st.ui_fw != null ? 'build <b>' + esc(st.ui_fw) + '</b>' : '<span class="mute">not reported</span>'}</td></tr>`;
+    const uiNone = String(st.ui_id || '').toLowerCase() === 'none', protoBad = st.ui_proto != null && st.main_proto != null && st.ui_proto !== st.main_proto;
+    h += `<tr><td>UI board</td><td>${uiNone ? '<b class="err">not connected</b> <span class="mute" style="font-size:12px">(main board got no answer over DB9: check the cable)</span>'
+      : (st.ui_fw != null ? 'build <b>' + esc(st.ui_fw) + '</b>' : '<span class="mute">not reported</span>') + (st.ui_id ? ` <span class="mute" style="font-size:12px">· chip ${esc(shortId(String(st.ui_id).toUpperCase()))}</span>` : '')}</td></tr>`;
+    if (st.ui_proto != null || st.main_proto != null) h += `<tr><td>DB9 version</td><td>main ${st.main_proto ?? '?'} · UI ${st.ui_proto ?? '?'} ${protoBad ? '<span class="tag bad">different: update the board that is behind</span>' : '<span class="tag ok">match</span>'}</td></tr>`;
     h += `<tr><td>Last boot</td><td>${fmtTs(st.boot_at)} <span class="mute" style="font-size:12px">(main board version comes from the boot message: a main update restarts the unit. A UI board update does not restart; its build comes with each reply)</span></td></tr>`;
     let busy = false;
     if (st.fw_cmd_id){
@@ -995,6 +999,8 @@ async function loadFwCard(imei){
       let uiNote = '';
       try { if (line) files = (await api('fw_list', { line })).rows.filter(f => f.status === 'ready' && !(f.board === 'main' && f.build === st.fw_num)); } catch(e){}
       if ((st.fw_num || 0) < 232 && files.some(f => f.board === 'ui')){ files = files.filter(f => f.board !== 'ui'); uiNote = '<div class="note" style="margin-top:4px">UI board updates need main firmware P2C32 (build 232) or later.</div>'; }
+      if (String(st.ui_id || '').toLowerCase() === 'none' && files.some(f => f.board === 'ui')){ files = files.filter(f => f.board !== 'ui'); uiNote += '<div class="note" style="margin-top:4px">No UI board answers, so UI updates are hidden. Check the DB9 cable and restart.</div>'; }
+      if (st.ui_proto != null && st.main_proto != null && st.ui_proto !== st.main_proto) uiNote += `<div class="note" style="margin-top:4px;color:#b45309">Main board speaks DB9 version ${st.main_proto}, UI board version ${st.ui_proto}. Update the board that is behind first.</div>`;
       if (!line) h += `<div class="note" style="margin-top:8px">Set the product of this machine first (above). It then only gets firmware of that product.</div>`;
       else if ((st.fw_num || 0) < 228) h += `<div class="note" style="margin-top:8px">Updates over GSM need main firmware P2C28 (build 228) or later. This unit runs ${st.fw_num ?? '?'}: flash P2C28 with the Nucleo once.</div>`;
       else if (!files.length) h += `<div class="note" style="margin-top:8px">No other ${esc(line)} firmware uploaded. Upload one in the Firmware tab.</div>`;
@@ -1327,9 +1333,9 @@ $('alertPill').onclick = () => { showTab('machines'); showList('alarms'); };
 const ALARM_TXT = { low_batt:'Low battery', pressure:'Pressure (DI)', voltage:'Voltage (DI)', s_room:'Sensor fail: room', s_evap:'Sensor fail: evaporator', s_evap_in:'Sensor fail: evaporator inlet',
   s_tank:'Sensor fail: tank', s_disch:'Sensor fail: discharge', hitemp:'High discharge temperature', high_temp:'High discharge temperature' };
 const OFF_TXT = { no_data:'No data (controller kept running)', controller_off:'Controller switched off', restarted:'No data, then restarted', no_data_now:'No data now' };
-const KIND_TXT = { alarm:'Alarm', offline:'Offline', reboot:'Restart' };
+const KIND_TXT = { alarm:'Alarm', offline:'Offline', reboot:'Restart', ui:'UI board' };
 let AL = { rows: [], view: [], sel: new Set(), can: false, canDel: false };
-const alWhat = a => a.kind === 'alarm' ? (ALARM_TXT[a.code] || a.code) : a.kind === 'offline' ? (OFF_TXT[a.info?.cause] || 'No data') : 'Restart: ' + rstText(a.code);
+const alWhat = a => a.kind === 'alarm' ? (ALARM_TXT[a.code] || a.code) : a.kind === 'offline' ? (OFF_TXT[a.info?.cause] || 'No data') : a.kind === 'ui' ? 'Not connected (main board gets no answer over DB9)' : 'Restart: ' + rstText(a.code);
 const alEnd = a => a.end_ts ? new Date(a.end_ts).getTime() : (a.kind === 'reboot' ? new Date(a.start_ts).getTime() : Date.now());
 const fmtSpan = s => { s = Math.max(0, Math.round(s)); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`; };
 function snLabel(sn){ const m = machinesCache.find(r => r.serial_no === sn) || (MADM && MADM.machines.find(x => x.serial_no === sn)); return sn + (m && m.label ? ' · ' + m.label : ''); }
@@ -1367,6 +1373,7 @@ function alValues(a){
   const pr = [1,2,3].map(n => i['pres' + n]); if (pr.some(v => v != null)) p.push('P ' + pr.map(v => v == null ? '–' : Number(v).toFixed(1)).join(' / ') + ' bar');
   if (i.rsrp != null) p.push(`signal ${i.rsrp} dBm`);
   if (i.fw) p.push(esc(i.fw)); if (i.uptime_s != null) p.push('had run ' + fmtSpan(i.uptime_s));
+  if (i.was) p.push('last UI board ' + esc(shortId(i.was)));
   return p.join(' · ') || '<span class="mute">–</span>';
 }
 function renderAlarms(){
@@ -1376,7 +1383,7 @@ function renderAlarms(){
   const cols = [[AL.can ? '<input type="checkbox" id="alAll" title="Select this page">' : '', null], ['Machine','machine'], ['What','what'], ['When','start'], ['Length','dur'], ['Values when it started', null], ['Status','status'], ['', null]];
   $('alHead').innerHTML = headHtml('alarms', cols); wireHead($('alHead'), 'alarms', renderAlarms);
   const open = AL.rows.filter(a => a.status === 'open').length, byK = k => AL.rows.filter(a => a.kind === k).length;
-  $('alSummary').textContent = `${AL.rows.length} in range${AL.truncated ? ' (first 20,000)' : ''} · ${open} open · ${byK('alarm')} alarms, ${byK('offline')} offline, ${byK('reboot')} restarts` + (q ? ` · ${AL.view.length} match` : '');
+  $('alSummary').textContent = `${AL.rows.length} in range${AL.truncated ? ' (first 20,000)' : ''} · ${open} open · ${byK('alarm')} alarms, ${byK('offline')} offline, ${byK('reboot')} restarts${byK('ui') ? ', ' + byK('ui') + ' UI board' : ''}` + (q ? ` · ${AL.view.length} match` : '');
   $('alRows').innerHTML = pg.rows.length ? pg.rows.map(a => {
     const running = !a.end_ts && a.kind !== 'reboot';
     const when = `${fmtTs(a.start_ts)}${a.kind === 'reboot' ? '' : running ? ' → <b style="color:var(--bad)">still running</b>' : ' → ' + fmtTs(a.end_ts)}`;
@@ -1434,6 +1441,10 @@ const shortId = id => id && id.startsWith('IMEI-') ? 'via modem …' + id.slice(
 const ctlName = c => c ? (c.label ? c.label + ' (' + shortId(c.id) + ')' : shortId(c.id)) : '';
 const curFit = ctl => MADM.fits.find(f => f.controller_id === ctl && !f.to_ts);
 const curPair = by => MADM.pairs.find(p => (by.imei ? p.imei === by.imei : p.controller_id === by.ctl) && !p.to_ts);
+// B046: UI boards (found by the main board at every start, linked to the controller)
+const uiPairs = () => MADM.ui_pairs || [], uiBoards = () => MADM.ui_boards || [];
+const curUi = ctl => uiPairs().find(p => p.controller_id === ctl && !p.to_ts);
+const uiName = u => u ? (u.label ? u.label + ' (' + shortId(u.id) + ')' : shortId(u.id)) : '';
 async function loadManage(fresh){
   $('mgSummary').textContent = 'Loading…';
   try {
@@ -1459,6 +1470,8 @@ function buildManageRows(){
       if (ctl && ctl.last_sn && ctl.last_sn !== mc.serial_no) needs.push('controller says ' + ctl.last_sn);
       if (nm && f.fw_num && f.fw_num < nm) needs.push('main update ' + nm);
       if (nu && f.ui_fw != null && Number(f.ui_fw) < nu) needs.push('UI update ' + nu);
+      if (f.ui_id && String(f.ui_id).toLowerCase() === 'none') needs.push('UI board not connected');
+      if (f.ui_proto != null && f.main_proto != null && f.ui_proto !== f.main_proto) needs.push(`DB9 version main ${f.main_proto} ≠ UI ${f.ui_proto}`);
       return { t: 'm', id: mc.serial_no, active: mc.active !== false, name: mc.label, line, ctl, fit, imei, f, nm, nu, seen: imei ? dev(imei).last_seen : null, needs, m: mc };
     });
   } else if (MG.kind === 'controllers'){
@@ -1468,6 +1481,13 @@ function buildManageRows(){
       if (c.kind === 'modem_based') needs.push('no chip ID yet');
       if (fit && c.last_sn && c.last_sn !== fit.serial_no) needs.push('stores serial ' + c.last_sn);
       return { t: 'c', id: c.id, active: c.active !== false, name: c.label, c, fit, imei: pair && pair.imei, pair, seen: c.last_seen, needs };
+    });
+  } else if (MG.kind === 'ui'){
+    MG.rows = uiBoards().map(u => {
+      const pair = uiPairs().find(p => p.ui_id === u.id && !p.to_ts), fit = pair && curFit(pair.controller_id), needs = [];
+      if (!pair) needs.push('not connected to a controller');
+      else if (!fit) needs.push('controller is in no machine');
+      return { t: 'u', id: u.id, active: true, name: u.label, u, pair, fit, ctl: pair && ctlById(pair.controller_id), seen: u.last_seen, needs };
     });
   } else {
     MG.rows = MADM.devices.map(d => {
@@ -1489,10 +1509,11 @@ function renderManage(){
   const K = MG.kind;
   const cols = K === 'machines' ? [['Machine','id'], ['Name','name'], ['Controller','ctl'], ['Modem','imei'], ['Product','product'], ['Main · UI board','main'], ['Last message','seen'], ['Needs','needs'], ['', null]]
     : K === 'controllers' ? [['Controller','id'], ['Name','name'], ['In machine','machine'], ['Modem now','imei'], ['Firmware', null], ['Last boot','seen'], ['Needs','needs'], ['', null]]
+    : K === 'ui' ? [['UI board','id'], ['Name','name'], ['On controller','ctl'], ['Machine','machine'], ['UI build', null], ['Last seen','seen'], ['Needs','needs'], ['', null]]
     : [['Modem (IMEI)','id'], ['Controller now','ctl'], ['Machine','machine'], ['Last message','seen'], ['Needs','needs'], ['', null]];
   $('mgHead').innerHTML = headHtml('manage', cols); wireHead($('mgHead'), 'manage', renderManage);
   const n = MG.rows.filter(r => r.active && r.needs.length).length;
-  $('mgSummary').textContent = `${MG.rows.length} ${K} · ${MG.rows.filter(r => !r.active).length} inactive · ${n} need something`;
+  $('mgSummary').textContent = K === 'ui' ? `${MG.rows.length} UI boards · ${n} need something` : `${MG.rows.length} ${K} · ${MG.rows.filter(r => !r.active).length} inactive · ${n} need something`;
   if (K === 'machines'){ $('mgBadge').textContent = n; $('mgBadge').classList.toggle('hidden', !n); }
   const since = (fit) => fit ? `<div class="mute" style="font-size:11px">since ${fmtT(fit.from_ts)}</div>` : '';
   const needsHtml = r => r.needs.map(x => `<span class="chip">${esc(x)}</span>`).join('') || '<span class="chip ok">OK</span>';
@@ -1507,10 +1528,14 @@ function renderManage(){
     else if (K === 'controllers') h = `<td><b title="${esc(r.id)}">${esc(shortId(r.id))}</b>${r.c.kind === 'chip' ? ' <span class="tag ok">chip ID</span>' : ''}${inact(r)}</td><td>${esc(r.name || '')}</td>
       <td>${r.fit ? '<b>' + esc(r.fit.serial_no) + '</b>' + since(r.fit) : '<span class="amber">none</span>'}</td><td class="mute" style="font-size:12px">${r.imei ? esc(r.imei) + since(r.pair) : '–'}</td>
       <td>${esc(r.c.last_fw || '–')}</td><td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td><td style="white-space:normal">${needsHtml(r)}</td><td><button class="tg" data-more="${i}">${MG.open === r.id ? 'Close' : 'Open'}</button></td>`;
+    else if (K === 'ui') h = `<td><b title="${esc(r.id)}">${esc(shortId(r.id))}</b></td><td>${esc(r.name || '')}</td>
+      <td>${r.pair ? esc(ctlName(r.ctl) || shortId(r.pair.controller_id)) + since(r.pair) : '<span class="amber">none</span>'}</td><td>${r.fit ? '<b>' + esc(r.fit.serial_no) + '</b>' : '<span class="amber">none</span>'}</td>
+      <td>${r.u.last_fw != null ? 'build <b>' + esc(r.u.last_fw) + '</b>' : '–'}${r.u.last_proto != null ? ' <span class="mute" style="font-size:11px">· DB9 v' + r.u.last_proto + '</span>' : ''}</td>
+      <td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td><td style="white-space:normal">${needsHtml(r)}</td><td><button class="tg" data-more="${i}">${MG.open === r.id ? 'Close' : 'Open'}</button></td>`;
     else h = `<td><b>${esc(r.id)}</b>${inact(r)}</td><td>${r.pair ? esc(ctlName(r.ctl) || shortId(r.pair.controller_id)) + since(r.pair) : '<span class="amber">none</span>'}</td>
       <td>${r.fit ? '<b>' + esc(r.fit.serial_no) + '</b>' : '<span class="amber">none</span>'}</td><td>${r.seen ? ago(r.seen) : '<span class="mute">never</span>'}</td>
       <td style="white-space:normal">${needsHtml(r)}</td><td><button class="tg" data-more="${i}">${MG.open === r.id ? 'Close' : 'Open'}</button></td>`;
-    const more = MG.open === r.id && K !== 'machines' ? `<tr class="mgmore"><td colspan="${cols.length}">${K === 'controllers' ? ctlPanel(r) : modemPanel(r)}</td></tr>` : '';
+    const more = MG.open === r.id && K !== 'machines' ? `<tr class="mgmore"><td colspan="${cols.length}">${K === 'controllers' ? ctlPanel(r) : K === 'ui' ? uiPanel(r) : modemPanel(r)}</td></tr>` : '';
     return `<tr class="${r.active ? '' : 'inact'}">${h}</tr>${more}`;
   }).join('') : `<tr><td colspan="${cols.length}" class="mute">${only ? 'Nothing needs doing.' : 'Nothing here.'}</td></tr>`;
   $('mgRows').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const r = MG.rows[Number(b.dataset.open)]; r.imei ? openMachine(r.imei, 'setup') : openMachine(r.id, 'setup'); });
@@ -1531,7 +1556,17 @@ function ctlPanel(r){
       <div class="row" style="margin-top:8px">${r.active ? `<button id="pAct" data-k="controller" data-id="${esc(r.id)}" data-a="0">Deactivate</button>` : `<button class="primary" id="pAct" data-k="controller" data-id="${esc(r.id)}" data-a="1">Activate</button>`}<span id="pMsg" style="font-size:12px"></span></div>
       <div class="mute" style="font-size:12px;margin-top:6px">Full ID: <code>${esc(r.id)}</code> · last serial it reported: ${esc(r.c.last_sn || '–')}</div>
     </div><div style="font-size:12px"><b>Machines it was in</b>${fits.map(f => histLine('in', f.serial_no, f.from_ts, f.to_ts, f.by)).join('') || '<div class="mute">none</div>'}
-      <b style="display:block;margin-top:6px">Modems it used</b>${pairs.map(p => histLine('modem', p.imei, p.from_ts, p.to_ts)).join('') || '<div class="mute">none</div>'}</div></div>`;
+      <b style="display:block;margin-top:6px">Modems it used</b>${pairs.map(p => histLine('modem', p.imei, p.from_ts, p.to_ts)).join('') || '<div class="mute">none</div>'}
+      <b style="display:block;margin-top:6px">UI boards it had</b>${uiPairs().filter(p => p.controller_id === r.id).map(p => histLine('UI board', shortId(p.ui_id), p.from_ts, p.to_ts)).join('') || '<div class="mute">none reported yet</div>'}</div></div>`;
+}
+function uiPanel(r){
+  const pairs = uiPairs().filter(p => p.ui_id === r.id);
+  return `<div class="panel2"><div>
+      <div class="row"><b>Name</b><input id="pLabel" value="${esc(r.u.label || '')}" placeholder="UI-0007" style="width:140px"><input id="pNotes" value="${esc(r.u.notes || '')}" placeholder="Notes, e.g. button 2 sticks" style="flex:1"><button id="pUiSave" data-u="${esc(r.id)}">Save</button><span id="pMsg" style="font-size:12px"></span></div>
+      <div class="note">Nothing to fit by hand: the main board reads this UI board's chip ID at every start and the link moves by itself.</div>
+      <div class="mute" style="font-size:12px;margin-top:6px">Full ID: <code>${esc(r.id)}</code> · first seen ${fmtT(r.u.first_seen)} · last build ${esc(r.u.last_fw ?? '–')}${r.u.last_proto != null ? ' · DB9 version ' + r.u.last_proto : ''}</div>
+    </div><div style="font-size:12px"><b>Controllers it was on</b>${pairs.map(p => histLine('controller', shortId(p.controller_id), p.from_ts, p.to_ts)).join('') || '<div class="mute">none</div>'}
+      <b style="display:block;margin-top:6px">Machines (at the time it was connected)</b>${pairs.filter(p => p.serial_no).map(p => histLine('machine', p.serial_no, p.from_ts, p.to_ts)).join('') || '<div class="mute">none</div>'}</div></div>`;
 }
 function modemPanel(r){
   const pairs = MADM.pairs.filter(p => p.imei === r.id), links = MADM.links.filter(l => l.imei === r.id);
@@ -1559,6 +1594,7 @@ function wirePanels(){
     try { await api('controller_fit', { controller_id: e.target.dataset.c, serial_no: '' }); await after(); } catch(err){ msg(err.message); }
   };
   if ($('pSave')) $('pSave').onclick = async e => { try { await api('controller_save', { id: e.target.dataset.c, label: $('pLabel').value, notes: $('pNotes').value }); await after(); } catch(err){ msg(err.message); } };
+  if ($('pUiSave')) $('pUiSave').onclick = async e => { try { await api('ui_save', { id: e.target.dataset.u, label: $('pLabel').value, notes: $('pNotes').value }); await after(); } catch(err){ msg(err.message); } };
   if ($('pAct')) $('pAct').onclick = async e => { const d = e.target.dataset; try { await api('set_active', { kind: d.k, id: d.id, active: d.a === '1' }); await after(); } catch(err){ msg(err.message); } };
   if ($('pDelModem')) $('pDelModem').onclick = async e => {
     const imei = e.target.dataset.i, wd = $('pDelData').checked;
@@ -1613,7 +1649,7 @@ function showIdent(c){
   if (!c || !c.serial){ $('dIdent').innerHTML = 'This modem is not on a machine: showing everything it sent.'; return; }
   const sid = id => id && id.startsWith('IMEI-') ? 'via modem …' + id.slice(-4) : (id || '').length > 12 ? id.slice(0, 6) + '…' + id.slice(-4) : id;
   $('dIdent').innerHTML = (c.machine && c.machine.active === false ? '<span class="tag">inactive</span> ' : '') +
-    `Controller <b>${esc(c.controller ? sid(c.controller) : 'none')}</b>${c.controller_since ? ' since ' + fmtT(c.controller_since) : ''} · modem <b>${esc(c.imei || 'none')}</b>${c.imei_since ? ' since ' + fmtT(c.imei_since) : ''} · data shown = everything this machine sent, through any controller and modem`;
+    `Controller <b>${esc(c.controller ? sid(c.controller) : 'none')}</b>${c.controller_since ? ' since ' + fmtT(c.controller_since) : ''} · modem <b>${esc(c.imei || 'none')}</b>${c.imei_since ? ' since ' + fmtT(c.imei_since) : ''}${c.ui ? ` · UI board <b>${esc(c.ui.label || sid(c.ui.id))}</b>${c.ui.last_fw != null ? ' build ' + esc(c.ui.last_fw) : ''}` : ''} · data shown = everything this machine sent, through any controller and modem`;
 }
 // B041: when a new message arrives and the graph ends within 3 h of now, slide the window so it ends now
 // (same length) and load the new data. Not while the user is dragging, scrolling or zooming.
@@ -3112,7 +3148,11 @@ function editMachine(m){
     const fit = MADM.fits.find(f => f.serial_no === m.serial_no && !f.to_ts);
     const pair = fit && MADM.pairs.find(p => p.controller_id === fit.controller_id && !p.to_ts);
     const ctl = fit && MADM.controllers.find(c => c.id === fit.controller_id);
-    $('mCtlNow').innerHTML = fit ? `<b>${esc(ctlName(ctl) || shortId(fit.controller_id))}</b> since ${fmtT(fit.from_ts)} · modem ${pair ? '<b>' + esc(pair.imei) + '</b> since ' + fmtT(pair.from_ts) : '<span class="amber">none</span>'}` : '<span class="amber">No controller fitted.</span>';
+    const up = fit && curUi(fit.controller_id), ub = up && uiBoards().find(u => u.id === up.ui_id);
+    const lastUi = fit && uiPairs().find(p => p.controller_id === fit.controller_id);
+    const uiTxt = up ? `UI board <b>${esc(uiName(ub || { id: up.ui_id }))}</b>${ub && ub.last_fw != null ? ' build ' + esc(ub.last_fw) : ''} since ${fmtT(up.from_ts)}`
+      : lastUi ? 'UI board <span class="amber">not connected</span> since ' + fmtT(lastUi.to_ts) : 'UI board <span class="mute">not reported yet (needs main firmware that reads the UI chip ID)</span>';
+    $('mCtlNow').innerHTML = fit ? `<b>${esc(ctlName(ctl) || shortId(fit.controller_id))}</b> since ${fmtT(fit.from_ts)} · modem ${pair ? '<b>' + esc(pair.imei) + '</b> since ' + fmtT(pair.from_ts) : '<span class="amber">none</span>'}<div style="margin-top:3px">${uiTxt}</div>` : '<span class="amber">No controller fitted.</span>';
     const elsewhere = c => { const f = MADM.fits.find(x => x.controller_id === c.id && !x.to_ts); return f && f.serial_no !== m.serial_no ? f.serial_no : null; };
     const list = MADM.controllers.filter(c => c.active !== false && (!fit || c.id !== fit.controller_id)).sort((a, b) => (elsewhere(a) ? 1 : 0) - (elsewhere(b) ? 1 : 0));
     $('mCtlPick').innerHTML = '<option value="">— pick a controller —</option>' + list.map(c => `<option value="${esc(c.id)}">${esc(ctlName(c))}${elsewhere(c) ? ' · now in ' + esc(elsewhere(c)) : ' · not in a machine'}</option>`).join('');
@@ -3120,7 +3160,9 @@ function editMachine(m){
     $('mCtlOut').classList.toggle('hidden', !fit);
     $('mActive').checked = m.active !== false;
     const fits = MADM.fits.filter(f => f.serial_no === m.serial_no);
-    $('mHist').innerHTML = '<b>Controllers in this machine</b>' + (fits.map(f => histLine('controller', shortId(f.controller_id), f.from_ts, f.to_ts, f.by)).join('') || '<div class="mute">none</div>');
+    const uis = uiPairs().filter(p => fits.some(f => f.controller_id === p.controller_id && p.from_ts < (f.to_ts || '9999') && (!p.to_ts || p.to_ts > f.from_ts)));
+    $('mHist').innerHTML = '<b>Controllers in this machine</b>' + (fits.map(f => histLine('controller', shortId(f.controller_id), f.from_ts, f.to_ts, f.by)).join('') || '<div class="mute">none</div>')
+      + '<b style="display:block;margin-top:6px">UI boards in this machine</b>' + (uis.map(p => histLine('UI board', shortId(p.ui_id), p.from_ts, p.to_ts)).join('') || '<div class="mute">none reported yet</div>');
     if (SUB === 'setup' && CTL && CTL.imei) loadSnState(m.serial_no, pair && pair.imei);
   }
 }
